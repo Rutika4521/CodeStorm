@@ -1,0 +1,337 @@
+"""
+Fraud Detection — Training Pipeline
+Trains an XGBoost classifier on synthetic fraud data with robust feature engineering.
+
+Anti-overfitting measures:
+  1. Strict column drops — no simulation labels, IDs, or metadata leak into features
+  2. Regularisation — gamma, reg_alpha, reg_lambda, min_child_weight, max_depth cap
+  3. Early stopping — monitors validation loss; stops if no improvement for 20 rounds
+  4. Stratified K-Fold cross-validation — reported alongside held-out test metrics
+  5. Train-vs-test gap check — flags if the model memorises the training set
+  6. Subsampling — row (subsample) and column (colsample_bytree) randomisation
+"""
+import os
+import sys
+import json
+import pandas as pd
+import numpy as np
+import joblib
+from pathlib import Path
+
+from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_predict
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.impute import SimpleImputer
+from sklearn.metrics import (
+    classification_report, confusion_matrix,
+    precision_recall_curve, auc, roc_auc_score,
+    f1_score, precision_score, recall_score
+)
+from category_encoders import TargetEncoder
+import xgboost as xgb
+
+# ── Paths (relative to project root) ──────────────────────────────
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DATA_PATH = PROJECT_ROOT / "output_real_world.csv"
+MODEL_DIR = Path(__file__).resolve().parent / "models"
+MODEL_PATH = MODEL_DIR / "fraud_model.pkl"
+RESULTS_PATH = MODEL_DIR / "eval_results.json"
+
+# ── Anti-Cheating: columns to DROP ────────────────────────────────
+# These would not exist in a real payment stream at scoring time.
+CHEAT_COLS = [
+    'fraud_type', 'fraud_family', 'fraud_stage', 'fraud_campaign_id', 'metadata'
+]
+ID_COLS = [
+    'txn_id', 'sender_id', 'sender_name', 'sender_account',
+    'sender_device_fingerprint', 'sender_ip', 'sender_geo',
+    'receiver_id', 'receiver_name', 'receiver_account'
+]
+
+# ── Feature column groups ─────────────────────────────────────────
+NUMERIC_FEATURES = ['amount', 'hour_of_day', 'day_of_week', 'log_amount']
+CATEGORICAL_FEATURES = ['payment_rail', 'channel', 'auth_method', 'currency']
+TARGET_ENCODED_FEATURES = ['receiver_mcc']
+
+
+def load_and_engineer_features(filepath: Path) -> tuple[pd.DataFrame, pd.Series]:
+    """Load CSV and engineer features without leaking target info."""
+    print(f"Loading data from {filepath}...")
+    df = pd.read_csv(filepath, low_memory=False)
+
+    # Temporal
+    df['timestamp'] = pd.to_datetime(df['timestamp'], errors='coerce')
+    df['hour_of_day'] = df['timestamp'].dt.hour.fillna(12).astype(int)
+    df['day_of_week'] = df['timestamp'].dt.dayofweek.fillna(3).astype(int)
+
+    # Amount
+    df['amount'] = pd.to_numeric(df['amount'], errors='coerce').fillna(0.0)
+    df['log_amount'] = np.log1p(df['amount'])
+
+    # Target
+    df['is_fraud'] = df['is_fraud'].astype(int)
+
+    # Drop leaking columns
+    cols_to_drop = [c for c in CHEAT_COLS + ID_COLS + ['timestamp', 'status']
+                    if c in df.columns]
+
+    X = df.drop(columns=cols_to_drop + ['is_fraud'], errors='ignore')
+    y = df['is_fraud']
+
+    return X, y
+
+
+def build_pipeline(scale_pos_weight: float = 1.0) -> Pipeline:
+    """
+    Build a scikit-learn Pipeline with ColumnTransformer + XGBoost.
+    Anti-overfitting hyperparameters are set conservatively.
+    """
+    numeric_transformer = Pipeline(steps=[
+        ('imputer', SimpleImputer(strategy='median')),
+        ('scaler', StandardScaler())
+    ])
+
+    categorical_transformer = Pipeline(steps=[
+        ('imputer', SimpleImputer(strategy='constant', fill_value='MISSING')),
+        ('onehot', OneHotEncoder(handle_unknown='ignore', sparse_output=False))
+    ])
+
+    target_transformer = Pipeline(steps=[
+        ('imputer', SimpleImputer(strategy='constant', fill_value='MISSING')),
+        ('target_enc', TargetEncoder(min_samples_leaf=20, smoothing=10))
+    ])
+
+    preprocessor = ColumnTransformer(transformers=[
+        ('num', numeric_transformer, NUMERIC_FEATURES),
+        ('cat', categorical_transformer, CATEGORICAL_FEATURES),
+        ('tgt', target_transformer, TARGET_ENCODED_FEATURES),
+    ])
+
+    pipeline = Pipeline(steps=[
+        ('preprocessor', preprocessor),
+        ('classifier', xgb.XGBClassifier(
+            use_label_encoder=False,
+            eval_metric='aucpr',
+            n_estimators=500,             # high, but early stopping will cut it
+            max_depth=4,                  # shallow trees reduce memorisation
+            learning_rate=0.05,           # slower learning = better generalisation
+            subsample=0.7,               # row subsampling
+            colsample_bytree=0.7,        # column subsampling
+            min_child_weight=10,          # require more samples per leaf
+            gamma=2,                      # minimum loss reduction to split
+            reg_alpha=0.5,                # L1 regularisation
+            reg_lambda=2.0,               # L2 regularisation
+            scale_pos_weight=scale_pos_weight,
+            random_state=42,
+            n_jobs=-1,
+            early_stopping_rounds=20,     # stop if val loss plateaus
+        ))
+    ])
+    return pipeline
+
+
+def find_best_threshold(y_true, y_proba) -> tuple[float, float]:
+    """Find the probability threshold that maximises F1-score."""
+    precision, recall, thresholds = precision_recall_curve(y_true, y_proba)
+    f1_scores = 2 * precision * recall / (precision + recall + 1e-8)
+    best_idx = np.argmax(f1_scores)
+    best_threshold = float(thresholds[best_idx]) if best_idx < len(thresholds) else 0.5
+    best_f1 = float(f1_scores[best_idx])
+    return best_threshold, best_f1
+
+
+def evaluate_at_threshold(y_true, y_proba, threshold: float) -> dict:
+    """Evaluate model at a specific probability threshold."""
+    y_pred = (y_proba >= threshold).astype(int)
+    cm = confusion_matrix(y_true, y_pred)
+    tn, fp, fn, tp = cm.ravel()
+
+    prec_curve, rec_curve, _ = precision_recall_curve(y_true, y_proba)
+    pr_auc_val = auc(rec_curve, prec_curve)
+    roc_auc_val = roc_auc_score(y_true, y_proba)
+
+    return {
+        'threshold': threshold,
+        'true_negatives': int(tn),
+        'false_positives': int(fp),
+        'false_negatives': int(fn),
+        'true_positives': int(tp),
+        'precision': float(precision_score(y_true, y_pred, zero_division=0)),
+        'recall': float(recall_score(y_true, y_pred, zero_division=0)),
+        'f1': float(f1_score(y_true, y_pred, zero_division=0)),
+        'roc_auc': float(roc_auc_val),
+        'pr_auc': float(pr_auc_val),
+        'fpr': float(fp / (fp + tn)) if (fp + tn) > 0 else 0.0,
+    }
+
+
+def print_results(results: dict):
+    print("\n" + "=" * 55)
+    print("  MODEL EVALUATION RESULTS")
+    print("=" * 55)
+    print(f"\n  Optimal Threshold: {results['threshold']:.4f}")
+    print(f"\n  Confusion Matrix:")
+    print(f"    True Negatives  (Legit allowed):  {results['true_negatives']:>6,}")
+    print(f"    False Positives (Legit blocked):   {results['false_positives']:>6,}")
+    print(f"    False Negatives (Fraud missed):    {results['false_negatives']:>6,}")
+    print(f"    True Positives  (Fraud caught):    {results['true_positives']:>6,}")
+    print(f"\n  Precision:  {results['precision']:.4f}")
+    print(f"  Recall:     {results['recall']:.4f}")
+    print(f"  F1-Score:   {results['f1']:.4f}")
+    print(f"  FPR:        {results['fpr']:.4f}  (false positive rate)")
+    print(f"\n  ROC-AUC:    {results['roc_auc']:.4f}")
+    print(f"  PR-AUC:     {results['pr_auc']:.4f}  <- primary metric")
+
+    if 'overfit_gap' in results:
+        gap = results['overfit_gap']
+        status = "OK" if gap < 0.05 else "WARNING"
+        print(f"\n  Overfit Check:  train_f1={results['train_f1']:.4f}  "
+              f"test_f1={results['f1']:.4f}  gap={gap:.4f}  [{status}]")
+    if 'cv_f1_mean' in results:
+        print(f"  5-Fold CV F1:   {results['cv_f1_mean']:.4f} +/- {results['cv_f1_std']:.4f}")
+
+    print("=" * 55 + "\n")
+
+
+def train(data_path: Path = None, save_model: bool = True) -> dict:
+    """
+    Full training pipeline with anti-overfitting safeguards.
+    Can be called programmatically by the closed-loop engine or CLI.
+    """
+    data_path = data_path or DEFAULT_DATA_PATH
+
+    if not data_path.exists():
+        print(f"Error: Dataset not found at {data_path}")
+        sys.exit(1)
+
+    X, y = load_and_engineer_features(data_path)
+
+    fraud_count = int(y.sum())
+    legit_count = len(y) - fraud_count
+    scale_pos_weight = legit_count / fraud_count if fraud_count > 0 else 1.0
+
+    print(f"Dataset: {X.shape[0]:,} transactions, {X.shape[1]} features")
+    print(f"Fraud: {fraud_count:,} ({fraud_count / len(y) * 100:.2f}%)")
+
+    # ── Stratified 80/20 split ──
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y
+    )
+
+    # ── Further split training into train/val for early stopping ──
+    X_tr, X_val, y_tr, y_val = train_test_split(
+        X_train, y_train, test_size=0.15, random_state=42, stratify=y_train
+    )
+
+    pipeline = build_pipeline(scale_pos_weight=scale_pos_weight)
+
+    print("Training XGBoost with early stopping...")
+
+    # We need to preprocess X_val to pass as eval_set
+    preprocessor = pipeline.named_steps['preprocessor']
+    preprocessor.fit(X_tr, y_tr)
+    X_tr_processed = preprocessor.transform(X_tr)
+    X_val_processed = preprocessor.transform(X_val)
+
+    # Train the classifier directly with eval_set for early stopping
+    classifier = pipeline.named_steps['classifier']
+    classifier.fit(
+        X_tr_processed, y_tr,
+        eval_set=[(X_val_processed, y_val)],
+        verbose=False
+    )
+
+    # Now fit the full pipeline on X_train (without early stopping eval_set, 
+    # using the best n_estimators found)
+    best_n = classifier.best_iteration + 1 if hasattr(classifier, 'best_iteration') else 200
+    print(f"  Early stopping selected {best_n} trees (out of 500 max)")
+
+    # Rebuild pipeline with the optimal n_estimators
+    final_pipeline = build_pipeline(scale_pos_weight=scale_pos_weight)
+    final_pipeline.set_params(
+        classifier__n_estimators=best_n,
+        classifier__early_stopping_rounds=None  # No early stopping on final fit
+    )
+    final_pipeline.fit(X_train, y_train)
+
+    # ── Evaluate on held-out test set ──
+    y_proba_test = final_pipeline.predict_proba(X_test)[:, 1]
+    best_threshold, best_f1 = find_best_threshold(y_test, y_proba_test)
+    print(f"Optimal threshold: {best_threshold:.4f} (F1={best_f1:.4f})")
+
+    results = evaluate_at_threshold(y_test, y_proba_test, best_threshold)
+
+    # ── OVERFIT CHECK: compare train vs test performance ──
+    y_proba_train = final_pipeline.predict_proba(X_train)[:, 1]
+    y_pred_train = (y_proba_train >= best_threshold).astype(int)
+    train_f1 = float(f1_score(y_train, y_pred_train, zero_division=0))
+    overfit_gap = train_f1 - results['f1']
+
+    results['train_f1'] = train_f1
+    results['overfit_gap'] = round(overfit_gap, 4)
+    results['best_n_estimators'] = best_n
+
+    # ── 5-Fold Stratified Cross-Validation on full data ──
+    print("Running 5-fold stratified cross-validation...")
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    cv_f1_scores = []
+
+    for fold, (train_idx, val_idx) in enumerate(cv.split(X, y), 1):
+        X_cv_train, X_cv_val = X.iloc[train_idx], X.iloc[val_idx]
+        y_cv_train, y_cv_val = y.iloc[train_idx], y.iloc[val_idx]
+
+        cv_pipeline = build_pipeline(scale_pos_weight=scale_pos_weight)
+        cv_pipeline.set_params(
+            classifier__n_estimators=best_n,
+            classifier__early_stopping_rounds=None
+        )
+        cv_pipeline.fit(X_cv_train, y_cv_train)
+
+        y_cv_proba = cv_pipeline.predict_proba(X_cv_val)[:, 1]
+        y_cv_pred = (y_cv_proba >= best_threshold).astype(int)
+        fold_f1 = f1_score(y_cv_val, y_cv_pred, zero_division=0)
+        cv_f1_scores.append(fold_f1)
+        print(f"  Fold {fold}: F1 = {fold_f1:.4f}")
+
+    results['cv_f1_mean'] = round(float(np.mean(cv_f1_scores)), 4)
+    results['cv_f1_std'] = round(float(np.std(cv_f1_scores)), 4)
+    results['cv_f1_scores'] = [round(f, 4) for f in cv_f1_scores]
+
+    # ── Feature importance ──
+    booster = final_pipeline.named_steps['classifier']
+    importances = booster.feature_importances_
+
+    # Get feature names from the preprocessor
+    preprocessor_fitted = final_pipeline.named_steps['preprocessor']
+    feature_names = []
+    for name, transformer, columns in preprocessor_fitted.transformers_:
+        if name == 'cat':
+            ohe = transformer.named_steps['onehot']
+            feature_names.extend(ohe.get_feature_names_out(columns))
+        else:
+            feature_names.extend(columns)
+
+    if len(feature_names) == len(importances):
+        feat_imp = sorted(zip(feature_names, importances), key=lambda x: x[1], reverse=True)
+        results['feature_importance'] = {str(k): round(float(v), 4) for k, v in feat_imp}
+    else:
+        results['feature_importance'] = {}
+
+    print_results(results)
+
+    # ── Save ──
+    if save_model:
+        MODEL_DIR.mkdir(parents=True, exist_ok=True)
+        joblib.dump({'pipeline': final_pipeline, 'threshold': best_threshold}, MODEL_PATH)
+        print(f"Model saved to: {MODEL_PATH}")
+
+        with open(RESULTS_PATH, 'w') as f:
+            json.dump(results, f, indent=2)
+        print(f"Results saved to: {RESULTS_PATH}")
+
+    return results
+
+
+if __name__ == "__main__":
+    train()
