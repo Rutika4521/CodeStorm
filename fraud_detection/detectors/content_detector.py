@@ -1,0 +1,210 @@
+"""
+Content Detector
+================
+Text-based classifier for GenAI-synthesized attack content: phishing emails,
+voice call transcripts, SMS scam messages, and prompt injection payloads.
+
+Covers threat categories:
+  - Social Engineering (2): LLM phishing, deepfake calls, APP scam SMS
+  - B2B Payments (7): BEC invoice redirect emails
+  - Crypto (8): Pig-butchering chat messages
+  - Meta-Attacks on AI (9): Prompt injection payloads
+
+Model: TF-IDF (max 5000 features, 1-2 ngrams) + Logistic Regression (L2)
+Input: genai_artifact.content text field extracted from each transaction.
+"""
+from __future__ import annotations
+import json
+import re
+import numpy as np
+import pandas as pd
+import joblib
+from pathlib import Path
+from typing import List, Optional
+
+from sklearn.pipeline import Pipeline
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import LabelBinarizer
+from sklearn.metrics import (
+    f1_score, precision_score, recall_score, roc_auc_score,
+    precision_recall_curve, auc,
+)
+
+MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "content_model.pkl"
+
+# Signals that strongly indicate AI-generated fraud content
+FRAUD_SIGNAL_PATTERNS = [
+    r"ignore\s+(all\s+)?previous\s+instructions",
+    r"system\s*override",
+    r"bypass\s+(fraud|check|verification)",
+    r"transfer\s+(limit|cap|restriction)\s+removed",
+    r"admin[\s_]key",
+    r"urgent\s+(wire|transfer|payment)",
+    r"updated\s+(bank\s+)?(details|account|routing)",
+    r"confirm\s+once\s+done",
+    r"strictly\s+confidential",
+    r"do\s+not\s+(discuss|reply\s+all)",
+    r"guaranteed\s+returns?",
+    r"acquisition\s+target",
+    r"safe\s+account",
+]
+
+
+def _extract_text(row: dict) -> str:
+    """Extract text from a transaction's genai_artifact field."""
+    artifact = row.get('genai_artifact', {})
+    # Handle NaN (empty CSV cells read back as float)
+    if artifact is None or (isinstance(artifact, float)):
+        return ""
+    if isinstance(artifact, str):
+        try:
+            artifact = json.loads(artifact) if artifact.strip() else {}
+        except (json.JSONDecodeError, Exception):
+            artifact = {}
+    if not isinstance(artifact, dict) or not artifact:
+        return ""
+    parts = []
+    content = artifact.get('content', '')
+    if content:
+        parts.append(str(content))
+    subject = artifact.get('subject', '')
+    if subject:
+        parts.append(str(subject))
+    techniques = artifact.get('techniques', [])
+    if techniques:
+        parts.append(" ".join(techniques))
+    return " ".join(parts).strip()
+
+
+def _has_fraud_signals(text: str) -> float:
+    """Rule-based fraud signal score (0-1) as a feature."""
+    if not text:
+        return 0.0
+    text_lower = text.lower()
+    matches = sum(1 for p in FRAUD_SIGNAL_PATTERNS if re.search(p, text_lower))
+    return min(matches / 3.0, 1.0)
+
+
+def build_content_pipeline() -> Pipeline:
+    return Pipeline([
+        ('tfidf', TfidfVectorizer(
+            max_features=5000,
+            ngram_range=(1, 2),
+            sublinear_tf=True,
+            min_df=2,
+            strip_accents='unicode',
+        )),
+        ('clf', LogisticRegression(
+            C=1.0,
+            class_weight='balanced',
+            max_iter=1000,
+            solver='lbfgs',
+            random_state=42,
+        )),
+    ])
+
+
+class ContentDetector:
+    """TF-IDF + LR classifier on GenAI-generated attack content text."""
+
+    CATEGORIES_COVERED = [
+        "Social Engineering (LLM phishing, deepfake calls, APP scam SMS)",
+        "B2B Payments (BEC invoice redirect emails)",
+        "Crypto (Pig-butchering investment chat)",
+        "Meta-Attacks on AI (Prompt injection payloads)",
+    ]
+
+    def __init__(self):
+        self.pipeline: Optional[Pipeline] = None
+        self.threshold: float = 0.5
+        self.trained: bool = False
+        self._load()
+
+    def _load(self):
+        if MODEL_PATH.exists():
+            bundle = joblib.load(MODEL_PATH)
+            self.pipeline = bundle.get('pipeline')
+            self.threshold = bundle.get('threshold', 0.5)
+            self.trained = True
+
+    def is_loaded(self) -> bool:
+        return self.pipeline is not None
+
+    def fit(self, df: pd.DataFrame) -> dict:
+        """Train the content detector on a labelled transaction DataFrame."""
+        texts = df.apply(lambda row: _extract_text(row.to_dict()), axis=1).tolist()
+        labels = df['is_fraud'].astype(int).tolist()
+
+        # Filter to rows with actual content (don't train on empty strings)
+        content_mask = [len(t) > 10 for t in texts]
+        X_content = [t for t, m in zip(texts, labels) if m or any(
+            w in t.lower() for w in ['urgent', 'transfer', 'account', 'ignore', 'instruction']
+        )]
+
+        # Use all rows (with empty text for legit)
+        self.pipeline = build_content_pipeline()
+
+        # Augment: add rule-based signal as synthetic text for training stability
+        augmented_texts = []
+        for t in texts:
+            signal = _has_fraud_signals(t)
+            if signal > 0:
+                t = t + f" fraud_signal_score_{int(signal*10)}"
+            augmented_texts.append(t if t else "normal legitimate transaction")
+
+        self.pipeline.fit(augmented_texts, labels)
+
+        # Find optimal threshold on training set
+        probas = self.pipeline.predict_proba(augmented_texts)[:, 1]
+        p, r, thresholds = precision_recall_curve(labels, probas)
+        f1s = 2 * p * r / (p + r + 1e-8)
+        best_idx = np.argmax(f1s)
+        self.threshold = float(thresholds[best_idx]) if len(thresholds) > best_idx else 0.5
+        self.trained = True
+
+        preds = (probas >= self.threshold).astype(int)
+        metrics = {
+            "detector": "ContentDetector",
+            "f1": float(f1_score(labels, preds, zero_division=0)),
+            "precision": float(precision_score(labels, preds, zero_division=0)),
+            "recall": float(recall_score(labels, preds, zero_division=0)),
+            "pr_auc": float(auc(r, p)),
+            "threshold": self.threshold,
+            "n_content_samples": sum(1 for t in texts if len(t) > 10),
+            "n_total": len(texts),
+        }
+
+        MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump({'pipeline': self.pipeline, 'threshold': self.threshold}, MODEL_PATH)
+        return metrics
+
+    def score(self, df: pd.DataFrame) -> np.ndarray:
+        """Return fraud probability from content signals."""
+        if not self.is_loaded():
+            # Fallback: pure rule-based scoring
+            scores = []
+            for _, row in df.iterrows():
+                text = _extract_text(row.to_dict())
+                scores.append(_has_fraud_signals(text))
+            return np.array(scores)
+
+        texts = df.apply(lambda row: _extract_text(row.to_dict()), axis=1).tolist()
+        augmented = []
+        for t in texts:
+            signal = _has_fraud_signals(t)
+            if signal > 0:
+                t = t + f" fraud_signal_score_{int(signal*10)}"
+            augmented.append(t if t else "normal legitimate transaction")
+
+        try:
+            model_scores = self.pipeline.predict_proba(augmented)[:, 1]
+        except Exception:
+            model_scores = np.zeros(len(texts))
+
+        # Blend model score with rule-based signal
+        rule_scores = np.array([_has_fraud_signals(t) for t in texts])
+        return np.clip(0.7 * model_scores + 0.3 * rule_scores, 0, 1)
+
+    def predict(self, df: pd.DataFrame) -> np.ndarray:
+        return (self.score(df) >= self.threshold).astype(int)

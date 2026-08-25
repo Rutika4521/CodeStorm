@@ -1,0 +1,88 @@
+"""
+Transaction Detector
+====================
+Wraps the existing XGBoost pipeline trained on structured transaction features.
+Covers threat categories: Card-Present (4), Card-Not-Present (5), Real-Time Rails (6).
+
+This is the primary detector for volume-based, rail-based, and velocity-based fraud.
+"""
+from __future__ import annotations
+import json
+import numpy as np
+import pandas as pd
+import joblib
+from pathlib import Path
+from typing import Dict, Any, Optional
+
+MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "transaction_model.pkl"
+# Fallback to legacy name if new model doesn't exist yet
+LEGACY_PATH = Path(__file__).resolve().parent.parent / "models" / "fraud_model.pkl"
+
+NUMERIC_FEATURES = ['amount', 'hour_of_day', 'day_of_week', 'log_amount']
+CATEGORICAL_FEATURES = ['payment_rail', 'channel', 'auth_method', 'currency']
+TARGET_ENCODED_FEATURES = ['receiver_mcc']
+
+CHEAT_COLS = ['fraud_type', 'fraud_family', 'fraud_stage', 'fraud_campaign_id', 'metadata', 'genai_artifact']
+ID_COLS = [
+    'txn_id', 'sender_id', 'sender_name', 'sender_account',
+    'sender_device_fingerprint', 'sender_ip', 'sender_geo',
+    'receiver_id', 'receiver_name', 'receiver_account',
+]
+
+
+class TransactionDetector:
+    """XGBoost-based structured transaction fraud detector."""
+
+    CATEGORIES_COVERED = [
+        "Card-Present (NFC Ghost Tap, QR Quishing)",
+        "Card-Not-Present (Card Testing, Fake Storefronts, Friendly Fraud)",
+        "Real-Time Rails (APP Scams, AI Mule Layering, CoP Defeat)",
+    ]
+
+    def __init__(self):
+        self.pipeline = None
+        self.threshold = 0.5
+        self._load()
+
+    def _load(self):
+        path = MODEL_PATH if MODEL_PATH.exists() else LEGACY_PATH
+        if path.exists():
+            bundle = joblib.load(path)
+            if isinstance(bundle, dict):
+                self.pipeline = bundle.get("pipeline")
+                self.threshold = bundle.get("threshold", 0.5)
+            else:
+                self.pipeline = bundle
+        else:
+            self.pipeline = None
+
+    def is_loaded(self) -> bool:
+        return self.pipeline is not None
+
+    def _engineer(self, df: pd.DataFrame) -> pd.DataFrame:
+        df = df.copy()
+        if 'timestamp' in df.columns:
+            ts = pd.to_datetime(df['timestamp'], errors='coerce')
+            df['hour_of_day'] = ts.dt.hour.fillna(12).astype(int)
+            df['day_of_week'] = ts.dt.dayofweek.fillna(0).astype(int)
+        else:
+            df['hour_of_day'] = 12
+            df['day_of_week'] = 0
+        df['log_amount'] = np.log1p(df['amount'].clip(lower=0))
+        drop = [c for c in CHEAT_COLS + ID_COLS + ['timestamp', 'status', 'is_fraud']
+                if c in df.columns]
+        df.drop(columns=drop, inplace=True)
+        return df
+
+    def score(self, df: pd.DataFrame) -> np.ndarray:
+        """Return fraud probability scores for each row."""
+        if not self.is_loaded():
+            return np.zeros(len(df))
+        X = self._engineer(df)
+        try:
+            return self.pipeline.predict_proba(X)[:, 1]
+        except Exception:
+            return np.zeros(len(df))
+
+    def predict(self, df: pd.DataFrame) -> np.ndarray:
+        return (self.score(df) >= self.threshold).astype(int)

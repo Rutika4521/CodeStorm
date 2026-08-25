@@ -1,85 +1,100 @@
 """
-Fraud Detection — Real-Time Inference
-Loads the trained model pipeline and scores individual transactions.
-"""
-import json
-import pandas as pd
-import numpy as np
-import joblib
-from pathlib import Path
+Fraud Detection — Inference Engine
+====================================
+Wraps the full EnsembleDetector for real-time single-transaction scoring.
+Falls back gracefully to TransactionDetector if other models aren't trained yet.
 
-MODEL_PATH = Path(__file__).resolve().parent / "models" / "fraud_model.pkl"
+Usage:
+    from fraud_detection.inference import FraudDetector
+    detector = FraudDetector()
+    result = detector.score_transaction(txn_dict)
+    # result = {
+    #   'ensemble_score': 0.82,
+    #   'transaction_score': 0.91,
+    #   'content_score': 0.12,
+    #   'document_score': 0.05,
+    #   'behavioral_score': 0.33,
+    #   'action': 'BLOCK',
+    #   'is_fraud_predicted': 1
+    # }
+"""
+from __future__ import annotations
+import sys
+from pathlib import Path
+from typing import Dict, Any
+
+import numpy as np
+import pandas as pd
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from fraud_detection.detectors.ensemble import EnsembleDetector
 
 
 class FraudDetector:
-    """Loads a trained pipeline and scores payment transactions in real time."""
+    """
+    Real-time inference engine — routes transactions through the full 4-detector
+    ensemble and returns a tiered ALLOW / REVIEW / BLOCK decision.
+    """
 
-    def __init__(self, model_path: Path = MODEL_PATH):
-        artifact = joblib.load(model_path)
-        self.pipeline = artifact['pipeline']
-        self.threshold = artifact.get('threshold', 0.5)
+    def __init__(self):
+        self.ensemble = EnsembleDetector()
 
-    def preprocess(self, txn: dict) -> pd.DataFrame:
-        df = pd.DataFrame([txn])
-        if 'timestamp' in df.columns:
-            df['timestamp'] = pd.to_datetime(df['timestamp'], errors='coerce')
-            df['hour_of_day'] = df['timestamp'].dt.hour.fillna(12).astype(int)
-            df['day_of_week'] = df['timestamp'].dt.dayofweek.fillna(3).astype(int)
-        else:
-            df['hour_of_day'] = 12
-            df['day_of_week'] = 3
-        df['amount'] = pd.to_numeric(df.get('amount', 0), errors='coerce').fillna(0)
-        df['log_amount'] = np.log1p(df['amount'])
-        return df
+    def score_transaction(self, txn_dict: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Score a single transaction.
 
-    def predict(self, txn: dict) -> dict:
-        df = self.preprocess(txn)
-        proba = float(self.pipeline.predict_proba(df)[0][1])
-        flagged = proba >= self.threshold
+        Args:
+            txn_dict: Dictionary with transaction fields. Must include at minimum:
+                      amount, payment_rail, channel, auth_method, currency, receiver_mcc.
+                      May also include genai_artifact (dict or JSON string).
 
-        if proba >= 0.8:
-            action = "BLOCK"
-        elif proba >= self.threshold:
-            action = "REVIEW"
-        else:
-            action = "ALLOW"
+        Returns:
+            Dict with per-detector scores, ensemble_score, and action.
+        """
+        return self.ensemble.score_single(txn_dict)
 
-        return {
-            "transaction_id": txn.get("txn_id", "unknown"),
-            "risk_score": round(proba, 4),
-            "threshold": self.threshold,
-            "flagged": bool(flagged),
-            "action": action,
-        }
+    def score_batch(self, df: pd.DataFrame) -> pd.DataFrame:
+        """
+        Score a batch of transactions. Returns a DataFrame with score columns added.
+        """
+        breakdown = self.ensemble.score_breakdown(df)
+        breakdown['action'] = breakdown['ensemble_score'].apply(self.ensemble.action)
+        breakdown['is_fraud_predicted'] = (
+            breakdown['ensemble_score'] >= self.ensemble.flag_threshold
+        ).astype(int)
+        return pd.concat([df.reset_index(drop=True), breakdown], axis=1)
+
+    @property
+    def flag_threshold(self) -> float:
+        return self.ensemble.flag_threshold
+
+    @property
+    def block_threshold(self) -> float:
+        return self.ensemble.block_threshold
+
+    def coverage_map(self) -> Dict[str, str]:
+        return EnsembleDetector.coverage_map()
 
 
 if __name__ == "__main__":
-    detector = FraudDetector()
-
-    legit_txn = {
-        "txn_id": "T-LEGIT-001",
-        "timestamp": "2026-10-15T14:30:00",
-        "receiver_mcc": "5411",
-        "amount": 45.50,
-        "payment_rail": "CARD_CP",
-        "channel": "MOBILE",
-        "auth_method": "BIOMETRIC",
-        "currency": "USD",
-    }
-
-    suspicious_txn = {
-        "txn_id": "T-SUS-001",
-        "timestamp": "2026-10-16T03:15:00",
-        "receiver_mcc": "B2B",
-        "amount": 250000.00,
+    # Quick smoke test
+    sample = {
+        "amount": 47500.0,
         "payment_rail": "WIRE",
         "channel": "API",
-        "auth_method": "PASSWORD",
+        "auth_method": "MFA",
         "currency": "USD",
+        "receiver_mcc": "B2B_SERVICE",
+        "genai_artifact": {
+            "modality": "email",
+            "content": "Dear AP Team, urgent wire transfer required today. Updated bank details enclosed. Strictly confidential.",
+            "red_flags": ["urgency_cue", "new_account_mentioned", "secrecy_request"],
+        }
     }
-
-    print("─── Legitimate Transaction ───")
-    print(json.dumps(detector.predict(legit_txn), indent=2))
-
-    print("\n─── Suspicious Transaction ───")
-    print(json.dumps(detector.predict(suspicious_txn), indent=2))
+    detector = FraudDetector()
+    result = detector.score_transaction(sample)
+    print("\nSample BEC transaction score:")
+    for k, v in result.items():
+        print(f"  {k}: {v:.4f}" if isinstance(v, float) else f"  {k}: {v}")

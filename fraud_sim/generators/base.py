@@ -33,9 +33,19 @@ class Transaction:
     fraud_campaign_id: Optional[str] = None
     
     metadata: Dict[str, Any] = field(default_factory=dict)
+
+    # GenAI-synthesized attack content (phishing text, voice transcript,
+    # forged document fields, injection payload, etc.)
+    # Empty dict for legitimate transactions and non-content fraud types.
+    # Schema: {modality, content, red_flags, model}
+    genai_artifact: Dict[str, Any] = field(default_factory=dict)
     
     def to_dict(self):
+        import json
         d = asdict(self)
         if self.timestamp:
             d['timestamp'] = self.timestamp.isoformat()
+        # Serialize nested dicts to JSON strings for CSV compatibility
+        d['metadata'] = json.dumps(d['metadata']) if d['metadata'] else ""
+        d['genai_artifact'] = json.dumps(d['genai_artifact']) if d['genai_artifact'] else ""
         return d

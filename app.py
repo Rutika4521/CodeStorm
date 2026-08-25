@@ -21,9 +21,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 DATA_PATH = PROJECT_ROOT / "output_real_world.csv"
-MODEL_PATH = PROJECT_ROOT / "fraud_detection" / "models" / "fraud_model.pkl"
-RESULTS_PATH = PROJECT_ROOT / "fraud_detection" / "models" / "eval_results.json"
-CLOSED_LOOP_RESULTS = PROJECT_ROOT / "fraud_detection" / "models" / "closed_loop_results.json"
+MODEL_DIR = PROJECT_ROOT / "fraud_detection" / "models"
+MODEL_PATH = MODEL_DIR / "fraud_model.pkl"
+RESULTS_PATH = MODEL_DIR / "eval_results.json"
+CLOSED_LOOP_RESULTS = MODEL_DIR / "closed_loop_results.json"
 LANDSCAPE_PATH = PROJECT_ROOT / "genai_payment_fraud_landscape.md"
 
 # ── Page Config ──
@@ -457,21 +458,63 @@ elif tab_choice == "🛡️ Defense Engine":
         st.subheader("Model Controls")
 
         # Train button
-        if st.button("🎯 Train Model", type="primary", use_container_width=True):
-            with st.spinner("Training XGBoost classifier..."):
-                from fraud_detection.train import train
-                results = train(data_path=DATA_PATH, save_model=True)
-                st.session_state['eval_results'] = results
-            st.success("Model trained successfully!")
+        if st.button("🎯 Train Ensemble (All 4 Detectors)", type="primary", use_container_width=True):
+            with st.spinner("Training Transaction + Content + Document + Behavioral detectors..."):
+                import subprocess, sys
+                result_proc = subprocess.run(
+                    [sys.executable, "fraud_detection/ensemble_train.py",
+                     "--data", str(DATA_PATH)],
+                    capture_output=True, text=True, cwd=str(Path(__file__).parent)
+                )
+                # Also load updated results
+                ensemble_results_path = MODEL_DIR / "ensemble_results.json"
+                if ensemble_results_path.exists():
+                    with open(ensemble_results_path) as f:
+                        st.session_state['eval_results'] = json.load(f).get('ensemble', {})
+                elif RESULTS_PATH.exists():
+                    with open(RESULTS_PATH) as f:
+                        st.session_state['eval_results'] = json.load(f)
+            if result_proc.returncode == 0:
+                st.success("All 4 detectors trained successfully!")
+            else:
+                st.error(f"Training error: {result_proc.stderr[-500:]}")
 
         # Load existing results if available
-        if 'eval_results' not in st.session_state and RESULTS_PATH.exists():
-            with open(RESULTS_PATH) as f:
-                st.session_state['eval_results'] = json.load(f)
+        ensemble_results_path = MODEL_DIR / "ensemble_results.json"
+        if 'eval_results' not in st.session_state:
+            if ensemble_results_path.exists():
+                with open(ensemble_results_path) as f:
+                    st.session_state['eval_results'] = json.load(f).get('ensemble', {})
+            elif RESULTS_PATH.exists():
+                with open(RESULTS_PATH) as f:
+                    st.session_state['eval_results'] = json.load(f)
+
+        # Coverage map
+        st.divider()
+        st.subheader("🗺️ Threat Coverage Map")
+        coverage_data = {
+            "Threat Category": [
+                "1. Identity Layer", "2. Social Engineering", "3. Document Forgery",
+                "4. Card-Present", "5. Card-Not-Present", "6. Real-Time Rails",
+                "7. B2B Payments", "8. Crypto", "9. Meta-Attacks on AI", "10. Fraud Infrastructure"
+            ],
+            "Primary Detector": [
+                "Document Detector", "Content Detector", "Document Detector",
+                "Transaction Detector", "Transaction Detector", "Transaction Detector",
+                "Content + Transaction", "Content Detector", "Content + Behavioral", "Behavioral Detector"
+            ],
+            "GenAI Artifact": [
+                "Forged KYC fields", "Phishing email / SMS / transcript", "Forged check fields",
+                "Bot UA string", "Bot probe signature", "Mule hop chain",
+                "BEC phishing email", "Investment scam chat", "Injection payload", "Mule hop chain"
+            ],
+        }
+        coverage_df = pd.DataFrame(coverage_data)
+        st.dataframe(coverage_df, use_container_width=True, hide_index=True)
 
         # Real-time scoring
         st.divider()
-        st.subheader("🔎 Real-Time Scoring")
+        st.subheader("🔎 Real-Time Ensemble Scoring")
 
         with st.form("score_txn"):
             txn_amount = st.number_input("Amount ($)", min_value=0.0, value=150.0)
@@ -480,13 +523,17 @@ elif tab_choice == "🛡️ Defense Engine":
             txn_auth = st.selectbox("Auth Method", ["PASSWORD", "BIOMETRIC", "MFA", "VOICE", "NONE"])
             txn_mcc = st.text_input("Merchant MCC", "5411")
             txn_hour = st.slider("Hour of Day", 0, 23, 14)
+            txn_memo = st.text_area("Transaction Memo (paste suspected injection payload)", "")
 
             submitted = st.form_submit_button("Score Transaction", use_container_width=True)
 
-        if submitted and MODEL_PATH.exists():
+        if submitted:
             from fraud_detection.inference import FraudDetector
             detector = FraudDetector()
-            result = detector.predict({
+            artifact = {}
+            if txn_memo:
+                artifact = {"modality": "prompt_injection", "content": txn_memo, "red_flags": []}
+            result = detector.score_transaction({
                 "amount": txn_amount,
                 "payment_rail": txn_rail,
                 "channel": txn_channel,
@@ -494,14 +541,23 @@ elif tab_choice == "🛡️ Defense Engine":
                 "receiver_mcc": txn_mcc,
                 "currency": "USD",
                 "timestamp": f"2026-10-15T{txn_hour:02d}:30:00",
+                "genai_artifact": artifact,
             })
-            risk = result['risk_score']
-            if result['action'] == 'BLOCK':
-                st.error(f"🚫 **BLOCK** — Risk: {risk:.1%}")
-            elif result['action'] == 'REVIEW':
-                st.warning(f"⚠️ **REVIEW** — Risk: {risk:.1%}")
+            ensemble_risk = result.get('ensemble_score', 0.0)
+            action = result.get('action', 'ALLOW')
+            if action == 'BLOCK':
+                st.error(f"🚫 **BLOCK** — Ensemble Risk: {ensemble_risk:.1%}")
+            elif action == 'REVIEW':
+                st.warning(f"⚠️ **REVIEW** — Ensemble Risk: {ensemble_risk:.1%}")
             else:
-                st.success(f"✅ **ALLOW** — Risk: {risk:.1%}")
+                st.success(f"✅ **ALLOW** — Ensemble Risk: {ensemble_risk:.1%}")
+
+            # Breakdown
+            score_cols = st.columns(4)
+            score_cols[0].metric("Transaction Score", f"{result.get('transaction_score', 0):.3f}")
+            score_cols[1].metric("Content Score", f"{result.get('content_score', 0):.3f}")
+            score_cols[2].metric("Document Score", f"{result.get('document_score', 0):.3f}")
+            score_cols[3].metric("Behavioral Score", f"{result.get('behavioral_score', 0):.3f}")
 
     with col_right:
         if 'eval_results' in st.session_state:
@@ -515,18 +571,19 @@ elif tab_choice == "🛡️ Defense Engine":
             m4.metric("Recall", f"{results['recall']:.4f}")
 
             m5, m6, m7, m8 = st.columns(4)
-            m5.metric("ROC-AUC", f"{results['roc_auc']:.4f}")
-            m6.metric("Threshold", f"{results['threshold']:.4f}")
-            m7.metric("False Positive Rate", f"{results['fpr']:.4f}")
-            m8.metric("Fraud Caught", f"{results['true_positives']}")
+            m5.metric("ROC-AUC", f"{results.get('roc_auc', 0):.4f}")
+            threshold_val = results.get('threshold', results.get('best_threshold', 0))
+            m6.metric("Threshold", f"{threshold_val:.4f}")
+            m7.metric("False Positive Rate", f"{results.get('fpr', 0):.4f}")
+            m8.metric("Fraud Caught", f"{results.get('true_positives', 0)}")
 
             st.divider()
 
             # Confusion Matrix
             st.subheader("Confusion Matrix")
             cm_data = pd.DataFrame(
-                [[results['true_negatives'], results['false_positives']],
-                 [results['false_negatives'], results['true_positives']]],
+                [[results.get('true_negatives', 0), results.get('false_positives', 0)],
+                 [results.get('false_negatives', 0), results.get('true_positives', 0)]],
                 index=['Actual Legit', 'Actual Fraud'],
                 columns=['Predicted Legit', 'Predicted Fraud']
             )
@@ -543,8 +600,9 @@ elif tab_choice == "🛡️ Defense Engine":
             # Anti-overfitting metrics
             col_ov1, col_ov2 = st.columns(2)
             with col_ov1:
-                st.subheader("Anti-Overfitting Check")
+                st.subheader("Model Insights")
                 if 'overfit_gap' in results:
+
                     gap = results['overfit_gap']
                     status = "PASS" if gap < 0.05 else "WARNING"
                     color = "green" if gap < 0.05 else "red"

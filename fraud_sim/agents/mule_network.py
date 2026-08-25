@@ -4,6 +4,7 @@ from typing import List
 from .base_agent import BaseFraudAgent
 from fraud_sim.generators.base import Transaction
 from fraud_sim.core.temporal import generate_timestamp, add_time_offset
+from fraud_sim.content.artifact_generator import generate_artifact
 import fraud_sim.config as config
 
 class MuleNetworkAgent(BaseFraudAgent):
@@ -15,15 +16,14 @@ class MuleNetworkAgent(BaseFraudAgent):
         transactions = []
         current_time = generate_timestamp(start_date, end_date)
         
-        # Entry mule account
         entry_mule = "ACCT_MULE_ENTRY_" + str(random.randint(1000, 9999))
-        
-        # Layer 1 dispersion (Fan-out to 3-5 accounts)
         layer1_mules = [f"ACCT_MULE_L1_{i}" for i in range(random.randint(3, 5))]
-        
         remaining_funds = initial_funds
+
+        # Generate hop chain artifact describing this layering campaign
+        hop_artifact = generate_artifact("MULE_LAYERING", n_hops=len(layer1_mules))
         
-        for l1_mule in layer1_mules:
+        for idx_l1, l1_mule in enumerate(layer1_mules):
             if remaining_funds <= 0:
                 break
                 
@@ -59,7 +59,9 @@ class MuleNetworkAgent(BaseFraudAgent):
                 fraud_type="MULE_LAYERING_L1",
                 fraud_family="LAYERING",
                 fraud_stage="LAYERING",
-                fraud_campaign_id=self.campaign_id
+                fraud_campaign_id=self.campaign_id,
+                # Attach hop chain artifact only on first L1 transaction
+                genai_artifact=hop_artifact if idx_l1 == 0 else {},
             )
             transactions.append(txn_l1)
             

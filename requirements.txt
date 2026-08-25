@@ -9,6 +9,10 @@ xgboost==2.0.3
 category_encoders==2.6.3
 joblib==1.3.2
 
+# GenAI Artifact Generation (LLM — optional, falls back to templates)
+transformers>=4.40.0
+torch>=2.2.0
+
 # Web UI
 streamlit==1.38.0
 plotly==5.24.0

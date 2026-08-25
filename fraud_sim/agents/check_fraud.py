@@ -6,6 +6,7 @@ from fraud_sim.generators.base import Transaction
 from fraud_sim.core.temporal import generate_timestamp, add_time_offset
 from fraud_sim.core.distributions import generate_lognormal_amount
 from fraud_sim.core.account import generate_routing_number, generate_account_number
+from fraud_sim.content.artifact_generator import generate_artifact
 import fraud_sim.config as config
 
 class CheckFraudAgent(BaseFraudAgent):
@@ -25,12 +26,18 @@ class CheckFraudAgent(BaseFraudAgent):
         deposit_time = generate_timestamp(start_date, end_date)
         check_amount = generate_lognormal_amount(mean_amount=1500.0, sigma=1.0)
         
+        artifact = generate_artifact(
+            "AI_FORGED_CHECK",
+            receiver_name=victim.name,
+            amount=check_amount,
+        )
+
         # Attackers deposit the forged check via mobile app (mRDC)
         txn = Transaction(
             timestamp=deposit_time,
             sender_id="UNKNOWN_ATTACKER",
             sender_name="Attacker / Mule",
-            sender_account=f"ACCT_{generate_account_number(8)}", # The drop account
+            sender_account=f"ACCT_{generate_account_number(8)}",
             sender_device_fingerprint=f"DEVICE_{self.campaign_id}",
             sender_ip="192.168.x.x",
             sender_geo=(0.0, 0.0),
@@ -41,14 +48,15 @@ class CheckFraudAgent(BaseFraudAgent):
             amount=check_amount,
             currency=config.BASE_CURRENCY,
             payment_rail="CHECK",
-            channel="MOBILE", # mRDC
-            status="APPROVED", # Funds initially available due to Reg CC
+            channel="MOBILE",
+            status="APPROVED",
             is_fraud=True,
             fraud_type="AI_FORGED_CHECK",
             fraud_family="DOCUMENT_FORGERY",
             fraud_stage="EXECUTION",
             fraud_campaign_id=self.campaign_id,
-            metadata={"micr_line": micr, "is_mrdc": True, "ai_generated_image": True}
+            metadata={"micr_line": micr, "is_mrdc": True, "ai_generated_image": True},
+            genai_artifact=artifact,
         )
         transactions.append(txn)
         

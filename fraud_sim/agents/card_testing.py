@@ -5,6 +5,7 @@ from .base_agent import BaseFraudAgent
 from fraud_sim.generators.base import Transaction
 from fraud_sim.core.temporal import generate_timestamp, add_time_offset
 from fraud_sim.core.card import generate_card_number, mask_card
+from fraud_sim.content.artifact_generator import generate_artifact
 import fraud_sim.config as config
 
 class CardTestingAgent(BaseFraudAgent):
@@ -14,18 +15,15 @@ class CardTestingAgent(BaseFraudAgent):
             return []
             
         current_time = generate_timestamp(start_date, end_date)
-        
-        # Select 1 or 2 merchants for the BIN attack
         target_merchant = random.choice(self.merchants)
-        
-        # Determine number of test attempts
         num_tests = random.randint(10, 50)
         
-        # Same IP/Device for the botnet node (in real life it might rotate, we'll keep it static here for a clear signal)
         bot_ip = f"{random.randint(1, 254)}.{random.randint(1, 254)}.x.x"
         bot_device = "BOTNET_NODE_" + self.campaign_id
-        
-        bin_prefix = str(random.randint(400000, 499999)) # E.g., Visa BIN
+        bin_prefix = str(random.randint(400000, 499999))
+
+        # Generate bot signature artifact once for this campaign
+        bot_artifact = generate_artifact("CARD_TESTING")
         
         for i in range(num_tests):
             card_num = generate_card_number(bin_prefix=bin_prefix)
@@ -47,16 +45,18 @@ class CardTestingAgent(BaseFraudAgent):
                 receiver_name=target_merchant.name,
                 receiver_account=target_merchant.id,
                 receiver_mcc=target_merchant.mcc,
-                amount=random.choice([0.00, 0.01, 1.00, 1.50]), # Classic card testing amounts
+                amount=random.choice([0.00, 0.01, 1.00, 1.50]),
                 currency=config.BASE_CURRENCY,
                 payment_rail="CARD_CNP",
-                channel="API", # Often hits automated checkout endpoints
+                channel="API",
                 status=status,
                 is_fraud=True,
                 fraud_type="CARD_TESTING",
                 fraud_family="CARD_CNP",
                 fraud_stage="RECON",
-                fraud_campaign_id=self.campaign_id
+                fraud_campaign_id=self.campaign_id,
+                # Attach the bot signature only on first probe (cleaner data)
+                genai_artifact=bot_artifact if i == 0 else {},
             )
             transactions.append(txn)
             

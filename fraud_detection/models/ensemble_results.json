@@ -1,0 +1,73 @@
+{
+  "transaction": {
+    "threshold": 0.6823042035102844,
+    "true_negatives": 19974,
+    "false_positives": 27,
+    "false_negatives": 116,
+    "true_positives": 180,
+    "precision": 0.8695652173913043,
+    "recall": 0.6081081081081081,
+    "f1": 0.7157057654075547,
+    "roc_auc": 0.951110045849059,
+    "pr_auc": 0.6650001775888223,
+    "fpr": 0.0013499325033748313,
+    "train_f1": 0.6968190854870775,
+    "overfit_gap": -0.0189,
+    "best_n_estimators": 14,
+    "cv_f1_mean": 0.6974,
+    "cv_f1_std": 0.0074,
+    "cv_f1_scores": [
+      0.6937,
+      0.6983,
+      0.6867,
+      0.6994,
+      0.7091
+    ],
+    "feature_importance": {}
+  },
+  "content": {
+    "detector": "ContentDetector",
+    "f1": 0.05893909626719057,
+    "precision": 1.0,
+    "recall": 0.030364372469635626,
+    "pr_auc": 0.5222622595483118,
+    "threshold": 0.9753492816403343,
+    "n_content_samples": 45,
+    "n_total": 101482
+  },
+  "document": {
+    "detector": "DocumentDetector",
+    "f1": 0.15327102803738318,
+    "precision": 1.0,
+    "recall": 0.08299595141700405,
+    "pr_auc": 1.0,
+    "threshold": 0.3934693402873666,
+    "n_document_samples": 123
+  },
+  "behavioral": {
+    "detector": "BehavioralDetector",
+    "f1": 0.0365296803652968,
+    "precision": 0.03165182987141444,
+    "recall": 0.043184885290148446,
+    "pr_auc": 0.021548590665332,
+    "threshold": 2.103245634008932e-13,
+    "contamination": 0.014603575018229833
+  },
+  "ensemble": {
+    "detector": "EnsembleDetector",
+    "f1": 0.7855711422845691,
+    "precision": 0.9655172413793104,
+    "recall": 0.6621621621621622,
+    "roc_auc": 0.9588871907755965,
+    "pr_auc": 0.7298883030946484,
+    "best_threshold": 0.3963841103450639,
+    "threshold": 0.3963841103450639,
+    "n_test": 20297,
+    "n_fraud_test": 296,
+    "true_negatives": 19994,
+    "false_positives": 7,
+    "false_negatives": 100,
+    "true_positives": 196,
+    "fpr": 0.00034998250087495624
+  }
+}
