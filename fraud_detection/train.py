@@ -28,7 +28,7 @@ from sklearn.metrics import (
     precision_recall_curve, auc, roc_auc_score,
     f1_score, precision_score, recall_score
 )
-from category_encoders import TargetEncoder
+from sklearn.preprocessing import TargetEncoder
 import xgboost as xgb
 
 # ── Paths (relative to project root) ──────────────────────────────
@@ -50,26 +50,68 @@ ID_COLS = [
 ]
 
 # ── Feature column groups ─────────────────────────────────────────
-NUMERIC_FEATURES = ['amount', 'hour_of_day', 'day_of_week', 'log_amount']
+NUMERIC_FEATURES = [
+    'amount', 'log_amount',
+    'hour_of_day', 'day_of_week',
+    'hour_sin', 'hour_cos',          # cyclical time encoding
+    'is_night_txn',                  # 23:00-05:00 high-risk window
+    'is_weekend',                    # weekends have different fraud patterns
+    'is_micro_amount',               # < $2 card-testing probe
+    'is_round_amount',               # round numbers signal structuring
+    'is_high_value',                 # > $10,000 wire-level risk
+    'amount_bucket',                 # 0=micro,1=low,2=mid,3=high,4=wire
+    'auth_risk_score',               # NONE=3, PIN=2, PASSWORD=1, MFA=0
+    'rail_risk_score',               # CRYPTO=3, P2P=2, RTP=1, ACH/WIRE=0
+]
 CATEGORICAL_FEATURES = ['payment_rail', 'channel', 'auth_method', 'currency']
 TARGET_ENCODED_FEATURES = ['receiver_mcc']
 
 
 def load_and_engineer_features(filepath: Path) -> tuple[pd.DataFrame, pd.Series]:
-    """Load CSV and engineer features without leaking target info."""
+    """Load CSV and engineer rich behavioral features without leaking target info."""
     print(f"Loading data from {filepath}...")
     df = pd.read_csv(filepath, low_memory=False)
 
-    # Temporal
+    # ── Temporal ─────────────────────────────────────────────────────
     df['timestamp'] = pd.to_datetime(df['timestamp'], errors='coerce')
     df['hour_of_day'] = df['timestamp'].dt.hour.fillna(12).astype(int)
     df['day_of_week'] = df['timestamp'].dt.dayofweek.fillna(3).astype(int)
 
-    # Amount
+    # Cyclical encoding avoids the 23→0 discontinuity
+    df['hour_sin'] = np.sin(2 * np.pi * df['hour_of_day'] / 24)
+    df['hour_cos'] = np.cos(2 * np.pi * df['hour_of_day'] / 24)
+
+    df['is_night_txn'] = ((df['hour_of_day'] >= 23) | (df['hour_of_day'] < 5)).astype(int)
+    df['is_weekend']   = (df['day_of_week'] >= 5).astype(int)
+
+    # ── Amount features ───────────────────────────────────────────────
     df['amount'] = pd.to_numeric(df['amount'], errors='coerce').fillna(0.0)
     df['log_amount'] = np.log1p(df['amount'])
 
-    # Target
+    df['is_micro_amount'] = (df['amount'] < 2.0).astype(int)      # card-testing probe
+    df['is_round_amount'] = ((df['amount'] % 10 < 0.01) & (df['amount'] > 0)).astype(int)
+    df['is_high_value']   = (df['amount'] > 10_000).astype(int)
+
+    # Amount bucket: 0=micro(<$2), 1=low($2-$500), 2=mid($500-$5K), 3=high($5K-$50K), 4=wire(>$50K)
+    df['amount_bucket'] = pd.cut(
+        df['amount'],
+        bins=[-1, 2, 500, 5_000, 50_000, float('inf')],
+        labels=[0, 1, 2, 3, 4]
+    ).astype(float).fillna(1)
+
+    # ── Authentication risk ───────────────────────────────────────────
+    auth_risk = {'NONE': 3, 'PIN': 2, 'PASSWORD': 1, 'OTP': 1, 'BIOMETRIC': 0, 'MFA': 0}
+    df['auth_risk_score'] = df['auth_method'].fillna('NONE').str.upper().map(
+        lambda x: auth_risk.get(x, 1)
+    ).astype(int)
+
+    # ── Payment rail risk ─────────────────────────────────────────────
+    rail_risk = {'CRYPTO': 3, 'P2P': 2, 'RTP': 1, 'ACH': 0, 'WIRE': 0, 'CARD': 0}
+    df['rail_risk_score'] = df['payment_rail'].fillna('ACH').str.upper().map(
+        lambda x: rail_risk.get(x, 1)
+    ).astype(int)
+
+    # ── Target ────────────────────────────────────────────────────────
     df['is_fraud'] = df['is_fraud'].astype(int)
 
     # Drop leaking columns
@@ -99,7 +141,7 @@ def build_pipeline(scale_pos_weight: float = 1.0) -> Pipeline:
 
     target_transformer = Pipeline(steps=[
         ('imputer', SimpleImputer(strategy='constant', fill_value='MISSING')),
-        ('target_enc', TargetEncoder(min_samples_leaf=20, smoothing=10))
+        ('target_enc', TargetEncoder(smooth='auto', target_type='continuous'))
     ])
 
     preprocessor = ColumnTransformer(transformers=[

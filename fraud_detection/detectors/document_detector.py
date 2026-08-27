@@ -124,43 +124,75 @@ class DocumentDetector:
             self.thresholds = bundle.get('thresholds', {})
 
     def fit(self, df: pd.DataFrame) -> dict:
-        """Calibrate thresholds on labelled data."""
-        scores = self._score_all(df)
-        labels = df['is_fraud'].astype(int).values
+        """Calibrate thresholds on labelled data.
 
-        # Find threshold maximising F1 among rows with document artifacts
-        doc_mask = np.array([
-            _extract_document(r.to_dict()) is not None for _, r in df.iterrows()
+        Uses an internal 80/20 split so reported metrics are out-of-sample.
+        The final threshold is calibrated on 80% and validated on 20%.
+        """
+        from sklearn.model_selection import train_test_split as _tts
+        from sklearn.metrics import (
+            f1_score, precision_score, recall_score,
+            precision_recall_curve, auc
+        )
+
+        scores_all = self._score_all(df)
+        labels_all = df['is_fraud'].astype(int).values
+
+        # Internal 80/20 split for honest threshold calibration
+        idx = np.arange(len(df))
+        idx_tr, idx_te = _tts(idx, test_size=0.20, random_state=42, stratify=labels_all)
+
+        scores_tr, scores_te = scores_all[idx_tr], scores_all[idx_te]
+        labels_tr, labels_te = labels_all[idx_tr], labels_all[idx_te]
+
+        # Find threshold maximising F1 among rows with document artifacts in TRAIN set
+        doc_mask_tr = np.array([
+            _extract_document(r.to_dict()) is not None
+            for _, r in df.iloc[idx_tr].iterrows()
         ])
 
-        if doc_mask.sum() > 0:
-            from sklearn.metrics import precision_recall_curve, f1_score, auc
-            doc_scores = scores[doc_mask]
-            doc_labels = labels[doc_mask]
-            p, r, thresholds = precision_recall_curve(doc_labels, doc_scores)
-            f1s = 2 * p * r / (p + r + 1e-8)
-            best_idx = np.argmax(f1s)
-            self.thresholds['document'] = float(thresholds[best_idx]) if len(thresholds) > best_idx else 0.35
-            pr_auc = float(auc(r, p))
+        if doc_mask_tr.sum() > 10:
+            doc_scores_tr = scores_tr[doc_mask_tr]
+            doc_labels_tr = labels_tr[doc_mask_tr]
+            if len(np.unique(doc_labels_tr)) > 1:
+                p, r, thresholds = precision_recall_curve(doc_labels_tr, doc_scores_tr)
+                f1s = 2 * p * r / (p + r + 1e-8)
+                best_idx = np.argmax(f1s)
+                self.thresholds['document'] = float(thresholds[best_idx]) if len(thresholds) > best_idx else 0.35
+            else:
+                self.thresholds['document'] = 0.35
         else:
             self.thresholds['document'] = 0.35
-            pr_auc = 0.0
 
-        from sklearn.metrics import f1_score, precision_score, recall_score
-        preds = (scores >= self.thresholds['document']).astype(int)
+        # Report metrics on held-out TEST set
+        thresh = self.thresholds['document']
+        preds_te = (scores_te >= thresh).astype(int)
+
+        doc_mask_te = np.array([
+            _extract_document(r.to_dict()) is not None
+            for _, r in df.iloc[idx_te].iterrows()
+        ])
+        if doc_mask_te.sum() > 0 and len(np.unique(labels_te[doc_mask_te])) > 1:
+            doc_sc_te = scores_te[doc_mask_te]
+            doc_lb_te = labels_te[doc_mask_te]
+            p_te, r_te, _ = precision_recall_curve(doc_lb_te, doc_sc_te)
+            pr_auc = float(auc(r_te, p_te))
+        else:
+            pr_auc = 0.0
 
         MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
         joblib.dump({'thresholds': self.thresholds}, MODEL_PATH)
 
         return {
             "detector": "DocumentDetector",
-            "f1": float(f1_score(labels, preds, zero_division=0)),
-            "precision": float(precision_score(labels, preds, zero_division=0)),
-            "recall": float(recall_score(labels, preds, zero_division=0)),
+            "f1": float(f1_score(labels_te, preds_te, zero_division=0)),
+            "precision": float(precision_score(labels_te, preds_te, zero_division=0)),
+            "recall": float(recall_score(labels_te, preds_te, zero_division=0)),
             "pr_auc": pr_auc,
-            "threshold": self.thresholds.get('document', 0.35),
-            "n_document_samples": int(doc_mask.sum()),
+            "threshold": thresh,
+            "n_document_samples": int(doc_mask_tr.sum()),
         }
+
 
     def _score_all(self, df: pd.DataFrame) -> np.ndarray:
         scores = np.zeros(len(df))

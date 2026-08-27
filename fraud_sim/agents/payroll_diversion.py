@@ -15,8 +15,12 @@ class PayrollDiversionAgent(BaseFraudAgent):
             
         employee = random.choice(self.identities)
         
-        # Recon/Compromise timing
-        recon_time = generate_timestamp(start_date, end_date - datetime.timedelta(days=14))
+        # Recon/Compromise timing — clamp so window never inverts on short scenarios
+        recon_window_end = end_date - datetime.timedelta(days=14)
+        if recon_window_end <= start_date:
+            recon_window_end = start_date
+        recon_time = generate_timestamp(start_date, recon_window_end)
+
         
         # Payroll cycle (simulate a single hijacked paycheck)
         payroll_time = add_time_offset(recon_time, 2*86400, 14*86400) 

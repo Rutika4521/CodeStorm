@@ -8,7 +8,10 @@ def generate_timestamp(start_date: datetime.datetime, end_date: datetime.datetim
     If business_hours_only is True, skews heavily towards 9 AM - 5 PM local time.
     """
     time_diff = end_date - start_date
+    if time_diff.total_seconds() <= 0:
+        return start_date  # guard: inverted or zero-width window
     random_seconds = random.randint(0, int(time_diff.total_seconds()))
+
     base_time = start_date + datetime.timedelta(seconds=random_seconds)
     
     if business_hours_only:

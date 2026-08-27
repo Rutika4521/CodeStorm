@@ -132,52 +132,67 @@ class ContentDetector:
         return self.pipeline is not None
 
     def fit(self, df: pd.DataFrame) -> dict:
-        """Train the content detector on a labelled transaction DataFrame."""
-        texts = df.apply(lambda row: _extract_text(row.to_dict()), axis=1).tolist()
-        labels = df['is_fraud'].astype(int).tolist()
+        """Train the content detector on a labelled transaction DataFrame.
 
-        # Filter to rows with actual content (don't train on empty strings)
-        content_mask = [len(t) > 10 for t in texts]
-        X_content = [t for t, m in zip(texts, labels) if m or any(
-            w in t.lower() for w in ['urgent', 'transfer', 'account', 'ignore', 'instruction']
-        )]
+        Internally splits 80/20 so reported metrics are out-of-sample.
+        The final model is then retrained on the full df passed in.
+        """
+        from sklearn.model_selection import train_test_split as _tts
+        from sklearn.metrics import f1_score, precision_score, recall_score
 
-        # Use all rows (with empty text for legit)
-        self.pipeline = build_content_pipeline()
+        texts_all = df.apply(lambda row: _extract_text(row.to_dict()), axis=1).tolist()
+        labels_all = df['is_fraud'].astype(int).tolist()
 
-        # Augment: add rule-based signal as synthetic text for training stability
-        augmented_texts = []
-        for t in texts:
-            signal = _has_fraud_signals(t)
-            if signal > 0:
-                t = t + f" fraud_signal_score_{int(signal*10)}"
-            augmented_texts.append(t if t else "normal legitimate transaction")
+        def _augment(text_list):
+            out = []
+            for t in text_list:
+                signal = _has_fraud_signals(t)
+                if signal > 0:
+                    t = t + f" fraud_signal_score_{int(signal*10)}"
+                out.append(t if t else "normal legitimate transaction")
+            return out
 
-        self.pipeline.fit(augmented_texts, labels)
+        augmented_all = _augment(texts_all)
 
-        # Find optimal threshold on training set
-        probas = self.pipeline.predict_proba(augmented_texts)[:, 1]
-        p, r, thresholds = precision_recall_curve(labels, probas)
+        # ── Internal 80/20 split for honest metric reporting ─────────────
+        (X_tr, X_te, y_tr, y_te) = _tts(
+            augmented_all, labels_all,
+            test_size=0.20, random_state=42,
+            stratify=labels_all
+        )
+
+        # Train on 80%
+        probe_pipeline = build_content_pipeline()
+        probe_pipeline.fit(X_tr, y_tr)
+
+        # Find optimal threshold on the 20% held-out set
+        probas_te = probe_pipeline.predict_proba(X_te)[:, 1]
+        p, r, thresholds = precision_recall_curve(y_te, probas_te)
         f1s = 2 * p * r / (p + r + 1e-8)
         best_idx = np.argmax(f1s)
         self.threshold = float(thresholds[best_idx]) if len(thresholds) > best_idx else 0.5
-        self.trained = True
 
-        preds = (probas >= self.threshold).astype(int)
+        preds_te = (probas_te >= self.threshold).astype(int)
         metrics = {
             "detector": "ContentDetector",
-            "f1": float(f1_score(labels, preds, zero_division=0)),
-            "precision": float(precision_score(labels, preds, zero_division=0)),
-            "recall": float(recall_score(labels, preds, zero_division=0)),
+            "f1": float(f1_score(y_te, preds_te, zero_division=0)),
+            "precision": float(precision_score(y_te, preds_te, zero_division=0)),
+            "recall": float(recall_score(y_te, preds_te, zero_division=0)),
             "pr_auc": float(auc(r, p)),
             "threshold": self.threshold,
-            "n_content_samples": sum(1 for t in texts if len(t) > 10),
-            "n_total": len(texts),
+            "n_content_samples": sum(1 for t in texts_all if len(t) > 10),
+            "n_total": len(texts_all),
         }
+
+        # ── Retrain final model on ALL passed-in data ─────────────────────
+        self.pipeline = build_content_pipeline()
+        self.pipeline.fit(augmented_all, labels_all)
+        self.trained = True
 
         MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
         joblib.dump({'pipeline': self.pipeline, 'threshold': self.threshold}, MODEL_PATH)
         return metrics
+
 
     def score(self, df: pd.DataFrame) -> np.ndarray:
         """Return fraud probability from content signals."""

@@ -130,46 +130,73 @@ class BehavioralDetector:
         return self.scaler is not None and self.lof is not None
 
     def fit(self, df: pd.DataFrame) -> dict:
-        """Train LocalOutlierFactor on behavioral features."""
-        X = _extract_behavioral_features(df)
+        """Train LOF on behavioral features; evaluate on held-out split.
+
+        NOTE: LOF with novelty=False cannot score unseen data — inference
+        uses the rule-based fallback (see _raw_anomaly_scores). We therefore
+        calibrate the threshold on rule-based scores on a train split, and
+        evaluate on a held-out test split for honest metric reporting.
+        """
+        from sklearn.model_selection import train_test_split as _tts
+        from sklearn.metrics import precision_recall_curve, auc as sk_auc
+
         labels = df['is_fraud'].astype(int).values
+        contamination = max(0.01, min(float(labels.mean()), 0.5))
 
-        contamination = float(labels.mean())
-        contamination = max(0.01, min(contamination, 0.5))
-
+        # ── LOF fit on ALL data (unsupervised; no label leakage from LOF) ──
+        X_all = _extract_behavioral_features(df)
         self.scaler = StandardScaler()
-        X_scaled = self.scaler.fit_transform(X)
-
+        X_scaled = self.scaler.fit_transform(X_all)
         self.lof = LocalOutlierFactor(
-            n_neighbors=20,
-            contamination=contamination,
-            novelty=False,
+            n_neighbors=20, contamination=contamination, novelty=False
         )
         self.lof.fit(X_scaled)
         self.trained = True
 
-        # LOF negative_outlier_factor_: more negative = more anomalous
-        raw_scores = -self.lof.negative_outlier_factor_
-        normed = (raw_scores - raw_scores.min()) / (raw_scores.max() - raw_scores.min() + 1e-8)
-        scores = normed  # higher = more anomalous
+        # ── Rule-based scores (used at inference time) ────────────────────
+        def _rule_scores(X_feat: pd.DataFrame) -> np.ndarray:
+            return np.clip(
+                X_feat['ip_is_bot_range'].values * 0.40 +
+                X_feat['is_tiny_amount'].values * 0.25 +
+                X_feat['has_injection_artifact'].values * 0.60 +
+                X_feat['has_bot_artifact'].values * 0.50 +
+                X_feat['has_layering_artifact'].values * 0.40 +
+                X_feat['hop_count'].values * 0.05 +
+                X_feat['cards_per_minute'].values * 0.002,
+                0, 1
+            )
 
-        from sklearn.metrics import precision_recall_curve, auc as sk_auc
-        p, r, thresholds = precision_recall_curve(labels, scores)
-        f1s = 2 * p * r / (p + r + 1e-8)
-        best_idx = np.argmax(f1s)
-        self.threshold = float(thresholds[best_idx]) if len(thresholds) > best_idx else 0.5
-        pr_auc = float(sk_auc(r, p))
+        # ── Internal 80/20 split for honest threshold calibration ─────────
+        idx = np.arange(len(df))
+        idx_tr, idx_te = _tts(idx, test_size=0.20, random_state=42, stratify=labels)
 
-        preds = (scores >= self.threshold).astype(int)
+        X_tr = _extract_behavioral_features(df.iloc[idx_tr])
+        X_te = _extract_behavioral_features(df.iloc[idx_te])
+        labels_tr = labels[idx_tr]
+        labels_te = labels[idx_te]
+
+        scores_tr = _rule_scores(X_tr)
+        scores_te = _rule_scores(X_te)
+
+        # Calibrate threshold on train split
+        p_tr, r_tr, th_tr = precision_recall_curve(labels_tr, scores_tr)
+        f1s_tr = 2 * p_tr * r_tr / (p_tr + r_tr + 1e-8)
+        best_idx = np.argmax(f1s_tr)
+        self.threshold = float(th_tr[best_idx]) if len(th_tr) > best_idx else 0.5
+
+        # Evaluate on held-out test split
+        preds_te = (scores_te >= self.threshold).astype(int)
+        p_te, r_te, _ = precision_recall_curve(labels_te, scores_te)
+        pr_auc = float(sk_auc(r_te, p_te))
 
         MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
         joblib.dump({'scaler': self.scaler, 'lof': self.lof, 'threshold': self.threshold}, MODEL_PATH)
 
         return {
             "detector": "BehavioralDetector",
-            "f1": float(f1_score(labels, preds, zero_division=0)),
-            "precision": float(precision_score(labels, preds, zero_division=0)),
-            "recall": float(recall_score(labels, preds, zero_division=0)),
+            "f1": float(f1_score(labels_te, preds_te, zero_division=0)),
+            "precision": float(precision_score(labels_te, preds_te, zero_division=0)),
+            "recall": float(recall_score(labels_te, preds_te, zero_division=0)),
             "pr_auc": pr_auc,
             "threshold": self.threshold,
             "contamination": contamination,

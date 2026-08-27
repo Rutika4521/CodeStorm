@@ -19,7 +19,11 @@ class FakeMerchantAgent(BaseFraudAgent):
         fake_merchant.id = "MCH_FAKE_" + self.campaign_id
         
         # Burst of activity: fake merchant accepts a ton of payments in a 2-3 day window, then vanishes
-        burst_start = generate_timestamp(start_date, end_date - datetime.timedelta(days=3))
+        burst_window_end = end_date - datetime.timedelta(days=3)
+        if burst_window_end <= start_date:
+            burst_window_end = start_date
+        burst_start = generate_timestamp(start_date, burst_window_end)
+
         num_victims = random.randint(20, 50)
         
         current_time = burst_start

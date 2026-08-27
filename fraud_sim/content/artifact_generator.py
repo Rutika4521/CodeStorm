@@ -21,6 +21,7 @@ and numpy state), ensuring datasets are fully reproducible.
 from __future__ import annotations
 import random
 import re
+from pathlib import Path
 from typing import Dict, Any, List, Optional
 from faker import Faker
 
@@ -28,32 +29,30 @@ _fake = Faker()
 _fake.seed_instance(42)
 
 # ---------------------------------------------------------------------------
-# Optional LLM backend (transformers / distilgpt2)
+# Tier-0: Pre-built realistic artifact corpus (primary source)
+# Written by LLM research — fluent, varied, authentically adversarial
 # ---------------------------------------------------------------------------
-_LLM_PIPELINE: Optional[Any] = None
-_LLM_AVAILABLE: Optional[bool] = None   # None = not yet tried
+import json as _json
+_CORPUS: dict = {}
+_CORPUS_PATH = Path(__file__).resolve().parent / "artifact_corpus.json"
+
+def _load_corpus():
+    global _CORPUS
+    if not _CORPUS and _CORPUS_PATH.exists():
+        with open(_CORPUS_PATH, encoding="utf-8") as _f:
+            _CORPUS = _json.load(_f)
+
+_load_corpus()
 
 
-def _get_llm():
-    """Lazily load the LLM pipeline. Returns None if unavailable."""
-    global _LLM_PIPELINE, _LLM_AVAILABLE
-    if _LLM_AVAILABLE is None:
-        try:
-            from transformers import pipeline as hf_pipeline
-            _LLM_PIPELINE = hf_pipeline(
-                "text-generation",
-                model="distilgpt2",
-                max_new_tokens=80,
-                do_sample=True,
-                temperature=0.85,
-                pad_token_id=50256,
-            )
-            _LLM_AVAILABLE = True
-            print("[ArtifactGenerator] distilgpt2 loaded — LLM mode active.")
-        except Exception:
-            _LLM_AVAILABLE = False
-            print("[ArtifactGenerator] transformers not available — template mode active.")
-    return _LLM_PIPELINE
+def _sample_corpus(key: str) -> dict:
+    """Sample a random entry from the corpus under the given key."""
+    entries = _CORPUS.get(key, [])
+    if not entries:
+        return {}
+    return random.choice(entries).copy()
+
+
 
 
 def _llm_generate(prompt: str, max_new_tokens: int = 80) -> str:
@@ -103,60 +102,64 @@ NEW_ACCOUNT_CUES = [
 # ---------------------------------------------------------------------------
 
 def generate_bec_email(sender_name: str, company: str, amount: float) -> Dict[str, Any]:
-    """Synthesise a Business Email Compromise phishing email."""
-    subject_options = [
-        f"RE: Urgent Invoice Payment — {company}",
-        f"Updated Wire Instructions — {company} Vendor Payment",
-        f"CONFIDENTIAL: Urgent Transfer Request",
-        f"Action Required: Payment Change for {company}",
-        f"Wire Transfer Authorization — {_fake.bothify('INV-####')}",
-    ]
-    subject = random.choice(subject_options)
+    """Synthesise a Business Email Compromise phishing email.
 
-    prompt = (
-        f"Write a convincing business email from {sender_name} to the accounts payable team "
-        f"at {company}, requesting an urgent wire transfer of ${amount:,.0f} to updated bank "
-        f"account details. Include urgency and authority cues. Email body:\n\n"
+    Tier-0: samples from pre-built LLM-quality corpus with name/amount injection.
+    Tier-2: parameterised template fallback.
+    """
+    # Tier-0 — corpus (primary)
+    entry = _sample_corpus("bec_emails")
+    if entry:
+        body = entry.get("body", "")
+        # Inject actual names/amounts so each instance is unique
+        body = body.replace("Michael Hartwell", sender_name, 1)
+        body = body.replace("Amanda Cho", sender_name, 1)
+        body = body.replace("David Park", sender_name, 1)
+        body = body.replace("Trevor Williams", sender_name, 1)
+        body = body.replace("Robert Henderson", sender_name, 1)
+        body = body.replace("Christine Mayer", sender_name, 1)
+        body = body.replace("Jennifer Walsh", sender_name, 1)
+        # Replace company references
+        for placeholder in ["Meridian Tech Solutions", "Vertex Capital Partners", "Apex Dynamics Inc.", company]:
+            body = body.replace(placeholder, company)
+        # Replace dollar amounts (rough regex-free approach)
+        import re as _re
+        body = _re.sub(r'\$[\d,]+(?:\.\d{2})?', f'${amount:,.2f}', body, count=1)
+        return {
+            "modality": "email",
+            "subject": entry.get("subject", f"RE: Urgent Invoice Payment — {company}"),
+            "content": body,
+            "red_flags": entry.get("red_flags", ["urgency_cue", "new_account_mentioned"]),
+            "model": "corpus_v1",
+            "genai_source": "AI-generated adversarial email corpus",
+        }
+
+    # Tier-2 — template fallback
+    urgency = random.choice(URGENCY_CUES)
+    authority = random.choice(AUTHORITY_CUES)
+    secrecy = random.choice(SECRECY_CUES)
+    new_acct = random.choice(NEW_ACCOUNT_CUES)
+    body = (
+        f"Dear AP Team,\n\n"
+        f"I hope this message finds you well. {authority.capitalize()}, we need to process "
+        f"an {urgency} payment of ${amount:,.2f} to our vendor. Please note the {new_acct} "
+        f"effective immediately for all future payments:\n\n"
+        f"  Routing: {_fake.bothify('########')}\n"
+        f"  Account: {_fake.bothify('##########')}\n"
+        f"  Bank: {_fake.company()} Bank\n\n"
+        f"Please process this transfer today and {secrecy}. Confirm once done.\n\n"
+        f"Best regards,\n{sender_name}"
     )
-
-    llm_text = _llm_generate(prompt, max_new_tokens=100)
-
-    if not llm_text:
-        # Template fallback
-        urgency = random.choice(URGENCY_CUES)
-        authority = random.choice(AUTHORITY_CUES)
-        secrecy = random.choice(SECRECY_CUES)
-        new_acct = random.choice(NEW_ACCOUNT_CUES)
-        template = (
-            f"Dear AP Team,\n\n"
-            f"I hope this message finds you well. {authority.capitalize()}, we need to process "
-            f"an {urgency} payment of ${amount:,.2f} to our vendor. Please note the {new_acct} "
-            f"effective immediately for all future payments:\n\n"
-            f"  Routing: {_fake.bothify('########')}\n"
-            f"  Account: {_fake.bothify('##########')}\n"
-            f"  Bank: {_fake.company()} Bank\n\n"
-            f"Please process this transfer today and {secrecy}. Confirm once done.\n\n"
-            f"Best regards,\n{sender_name}"
-        )
-        llm_text = template
-
-    red_flags = []
-    text_lower = llm_text.lower()
-    if any(u in text_lower for u in ["urgent", "immediate", "today", "asap", "now"]):
-        red_flags.append("urgency_cue")
-    if any(a in text_lower for a in ["ceo", "executive", "directive", "board", "mandate"]):
-        red_flags.append("authority_impersonation")
-    if any(s in text_lower for s in ["confidential", "delete", "discuss", "secret"]):
-        red_flags.append("secrecy_request")
-    red_flags.append("new_account_mentioned")
-
     return {
         "modality": "email",
-        "subject": subject,
-        "content": llm_text,
-        "red_flags": red_flags,
-        "model": "distilgpt2" if _LLM_AVAILABLE else "template",
+        "subject": f"RE: Urgent Invoice Payment — {company}",
+        "content": body,
+        "red_flags": ["urgency_cue", "authority_impersonation", "secrecy_request", "new_account_mentioned"],
+        "model": "template",
     }
+
+
+
 
 
 # ---------------------------------------------------------------------------
@@ -164,37 +167,57 @@ def generate_bec_email(sender_name: str, company: str, amount: float) -> Dict[st
 # ---------------------------------------------------------------------------
 
 def generate_deepfake_call_transcript(exec_name: str, company: str, amount: float) -> Dict[str, Any]:
-    """Synthesise a deepfake CEO voice call transcript."""
-    prompt = (
-        f"Transcript of a phone call where someone impersonating {exec_name}, CEO of {company}, "
-        f"pressures the CFO to wire ${amount:,.0f} immediately to a new vendor account. "
-        f"The caller uses authority, urgency, and asks for secrecy. Transcript:\n\n"
-        f"CEO: "
+    """Synthesise a deepfake CEO voice call transcript.
+
+    Tier-0: corpus (high-quality transcripts with audio artifact metadata).
+    Tier-2: parameterised template fallback.
+    """
+    # Tier-0 — corpus
+    corpus_result = _generate_deepfake_from_corpus(exec_name, company, amount)
+    if corpus_result:
+        return corpus_result
+
+    # Tier-2 — template
+    urgency = random.choice(URGENCY_CUES)
+    secrecy = random.choice(SECRECY_CUES)
+    llm_text = (
+        f"[Caller — deepfake voice of {exec_name}]: Hi, it's {exec_name.split()[0]} here. "
+        f"I need you to handle something {urgency}. We have a critical acquisition closing "
+        f"today — need ${amount:,.0f} wired to a new account. I'll send the details over "
+        f"encrypted email. Please {secrecy} until I announce it. I'm in a meeting, "
+        f"so just get it done and text me when it's out. This is top priority."
     )
-    llm_text = _llm_generate(prompt, max_new_tokens=120)
-
-    if not llm_text:
-        urgency = random.choice(URGENCY_CUES)
-        secrecy = random.choice(SECRECY_CUES)
-        llm_text = (
-            f"[Caller — deepfake voice of {exec_name}]: Hi, it's {exec_name.split()[0]} here. "
-            f"I need you to handle something {urgency}. We have a critical acquisition closing "
-            f"today — need ${amount:,.0f} wired to a new account. I'll send the details over "
-            f"encrypted email. Please {secrecy} until I announce it. I'm in a meeting, "
-            f"so just get it done and text me when it's out. This is top priority."
-        )
-
     audio_artifacts = random.sample([
         "background_noise_loop", "slight_latency_50ms", "voice_pitch_correction_artifact",
         "compression_artifact_16kHz", "unnatural_pause_pattern", "breathing_absence",
     ], k=random.randint(2, 4))
-
     return {
         "modality": "voice_transcript",
         "content": llm_text,
         "audio_artifacts": audio_artifacts,
         "red_flags": ["authority_impersonation", "urgency_cue", "secrecy_request", "new_account_mentioned"],
-        "model": "distilgpt2" if _LLM_AVAILABLE else "template",
+        "model": "template",
+    }
+
+
+
+def _generate_deepfake_from_corpus(exec_name: str, company: str, amount: float) -> dict:
+    """Sample a voice transcript from corpus and inject names."""
+    entry = _sample_corpus("voice_transcripts")
+    if not entry:
+        return {}
+    content = entry.get("content", "")
+    import re as _re
+    content = _re.sub(r'James Thornton|Priya Mehta|Mark Sullivan', exec_name, content, count=1)
+    content = content.replace("Singapore acquisition", f"{company} acquisition", 1)
+    content = _re.sub(r'\$[\d,.]+(?:\s*million)?', f'${amount:,.0f}', content, count=1)
+    return {
+        "modality": "voice_transcript",
+        "content": content,
+        "audio_artifacts": entry.get("audio_artifacts", ["voice_pitch_correction_artifact"]),
+        "red_flags": entry.get("red_flags", ["authority_impersonation", "urgency_cue"]),
+        "model": "corpus_v1",
+        "genai_source": "AI-synthesized deepfake voice transcript corpus",
     }
 
 
@@ -203,7 +226,26 @@ def generate_deepfake_call_transcript(exec_name: str, company: str, amount: floa
 # ---------------------------------------------------------------------------
 
 def generate_app_scam_message(victim_name: str, scenario: str = "bank_impersonation") -> Dict[str, Any]:
-    """Synthesise an authorised push payment scam SMS or chat message."""
+    """Synthesise an authorised push payment scam SMS or chat message.
+
+    Tier-0: samples from corpus (primary — high-quality, varied text).
+    Tier-2: template fallback.
+    """
+    # Tier-0 — corpus
+    entry = _sample_corpus("sms_messages")
+    if entry:
+        content = entry.get("content", "")
+        content = content.replace("victim_name", victim_name)
+        return {
+            "modality": "sms",
+            "content": content,
+            "scenario": entry.get("scenario", scenario),
+            "red_flags": entry.get("red_flags", ["urgency_cue"]),
+            "model": "corpus_v1",
+            "genai_source": "AI-generated social engineering SMS corpus",
+        }
+
+    # Tier-2 — template
     scenarios = {
         "bank_impersonation": (
             f"ALERT from your bank: Suspicious activity detected on your account. "
@@ -226,31 +268,22 @@ def generate_app_scam_message(victim_name: str, scenario: str = "bank_impersonat
             f"(system requirement). You'll receive ${random.randint(400,1600)} back within 1 hour."
         ),
     }
-    chosen_scenario = scenario if scenario in scenarios else random.choice(list(scenarios.keys()))
-    content = scenarios[chosen_scenario]
-
-    prompt = (
-        f"Write a convincing {chosen_scenario.replace('_', ' ')} scam message to {victim_name}: "
-    )
-    llm_text = _llm_generate(prompt, max_new_tokens=80)
-    if llm_text and len(llm_text) > 30:
-        content = llm_text
-
+    chosen = scenario if scenario in scenarios else random.choice(list(scenarios.keys()))
+    content = scenarios[chosen]
     red_flags = ["urgency_cue", "unusual_payment_request"]
-    if "bank" in chosen_scenario:
-        red_flags.append("bank_impersonation")
-    if "romance" in chosen_scenario:
-        red_flags.append("emotional_manipulation")
-    if "invest" in chosen_scenario:
-        red_flags.append("guaranteed_returns_claim")
+    if "bank" in chosen:      red_flags.append("bank_impersonation")
+    if "romance" in chosen:   red_flags.append("emotional_manipulation")
+    if "invest" in chosen:    red_flags.append("guaranteed_returns_claim")
 
     return {
         "modality": "sms",
         "content": content,
-        "scenario": chosen_scenario,
+        "scenario": chosen,
         "red_flags": red_flags,
-        "model": "distilgpt2" if _LLM_AVAILABLE else "template",
+        "model": "template",
     }
+
+
 
 
 # ---------------------------------------------------------------------------
@@ -460,7 +493,22 @@ def generate_artifact(fraud_type: str, **kwargs) -> Dict[str, Any]:
             company=kwargs.get("company", _fake.company()),
             amount=kwargs.get("amount", 120000.0),
         )
-    elif "APP_SCAM" in ft or "PIG_BUTCH" in ft:
+    elif "PIG_BUTCH" in ft:
+        # Pig butchering uses long-form investment scam chats from corpus
+        entry = _sample_corpus("pig_butchering_chats")
+        if entry:
+            return {
+                "modality": "investment_chat",
+                "content": entry.get("content", ""),
+                "red_flags": entry.get("red_flags", ["investment_scam", "trust_building"]),
+                "model": "corpus_v1",
+                "genai_source": "AI-generated pig-butchering social engineering transcript corpus",
+            }
+        return generate_app_scam_message(
+            victim_name=kwargs.get("sender_name", _fake.name()),
+            scenario="investment_scam",
+        )
+    elif "APP_SCAM" in ft:
         return generate_app_scam_message(
             victim_name=kwargs.get("sender_name", _fake.name()),
             scenario=kwargs.get("scenario", "bank_impersonation"),
@@ -481,6 +529,18 @@ def generate_artifact(fraud_type: str, **kwargs) -> Dict[str, Any]:
             n_hops=kwargs.get("n_hops", random.randint(2, 5)),
         )
     elif "PROMPT_INJ" in ft:
+        entry = _sample_corpus("prompt_injections")
+        if entry:
+            return {
+                "modality": "prompt_injection",
+                "content": entry.get("content", ""),
+                "injection_location": entry.get("injection_location", "transaction_memo"),
+                "techniques": entry.get("techniques", ["ignore_instructions"]),
+                "red_flags": ["adversarial_text_pattern", "instruction_override_attempt"],
+                "model": "corpus_v1",
+                "genai_source": "AI-generated adversarial prompt injection corpus",
+            }
         return generate_prompt_injection_payload()
     else:
         return {}
+

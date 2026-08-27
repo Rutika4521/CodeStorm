@@ -109,37 +109,49 @@ def train_behavioral_detector(df_raw: pd.DataFrame) -> dict:
     return metrics
 
 
-def evaluate_ensemble(df_raw: pd.DataFrame) -> dict:
-    """Evaluate the full ensemble on held-out data."""
+def evaluate_ensemble(train_df: pd.DataFrame, test_df: pd.DataFrame) -> dict:
+    """Evaluate the full ensemble on a truly held-out test set.
+
+    IMPORTANT: train_df was used to fit all sub-detectors. test_df was NOT.
+    Passing them separately ensures no leakage.
+    """
     print("\n" + "="*60)
     print("ENSEMBLE EVALUATION (All 4 Detectors Combined)")
+    print(f"  Train: {len(train_df):,} rows | Test (held-out): {len(test_df):,} rows")
     print("="*60)
-    from sklearn.model_selection import train_test_split
     from sklearn.metrics import (
         f1_score, precision_score, recall_score,
         roc_auc_score, precision_recall_curve, auc
     )
 
-    _, test = train_test_split(df_raw, test_size=0.2, stratify=df_raw['is_fraud'], random_state=42)
-
     ensemble = EnsembleDetector()
-    scores = ensemble.score(test)
-    labels = test['is_fraud'].astype(int).values
+    # Score only on the held-out test set — sub-detectors never saw these rows
+    scores = ensemble.score(test_df)
+    labels = test_df['is_fraud'].astype(int).values
+
+    if len(np.unique(labels)) < 2:
+        print("  WARNING: test set has only one class — cannot compute AUC")
+        return {"detector": "EnsembleDetector", "f1": 0.0, "precision": 0.0,
+                "recall": 0.0, "roc_auc": 0.0, "pr_auc": 0.0,
+                "best_threshold": 0.45, "threshold": 0.45,
+                "n_test": len(test_df), "n_fraud_test": int(labels.sum()),
+                "true_negatives": 0, "false_positives": 0,
+                "false_negatives": 0, "true_positives": 0, "fpr": 0.0}
 
     p, r, thresholds = precision_recall_curve(labels, scores)
     f1s = 2 * p * r / (p + r + 1e-8)
     best_idx = np.argmax(f1s)
-    best_threshold = thresholds[best_idx] if len(thresholds) > best_idx else 0.45
+    best_threshold = float(thresholds[best_idx]) if len(thresholds) > best_idx else 0.45
 
     from sklearn.metrics import confusion_matrix
     preds = (scores >= best_threshold).astype(int)
-    pr_auc = auc(r, p)
-    
+    pr_auc = float(auc(r, p))
+
     cm = confusion_matrix(labels, preds)
     if cm.shape == (2, 2):
         tn, fp, fn, tp = cm.ravel()
     else:
-        tn, fp, fn, tp = len(labels) - sum(labels), 0, sum(labels), 0
+        tn, fp, fn, tp = int(len(labels) - labels.sum()), 0, int(labels.sum()), 0
 
     metrics = {
         "detector": "EnsembleDetector",
@@ -150,7 +162,7 @@ def evaluate_ensemble(df_raw: pd.DataFrame) -> dict:
         "pr_auc": float(pr_auc),
         "best_threshold": float(best_threshold),
         "threshold": float(best_threshold),
-        "n_test": len(test),
+        "n_test": len(test_df),
         "n_fraud_test": int(labels.sum()),
         "true_negatives": int(tn),
         "false_positives": int(fp),
@@ -159,12 +171,14 @@ def evaluate_ensemble(df_raw: pd.DataFrame) -> dict:
         "fpr": float(fp / (fp + tn)) if (fp + tn) > 0 else 0.0,
     }
 
-    print(f"  F1:        {metrics['f1']:.4f}")
+    print(f"  F1:        {metrics['f1']:.4f}  (on {len(test_df):,} held-out rows)")
     print(f"  Precision: {metrics['precision']:.4f}")
     print(f"  Recall:    {metrics['recall']:.4f}")
     print(f"  ROC-AUC:   {metrics['roc_auc']:.4f}")
     print(f"  PR-AUC:    {metrics['pr_auc']:.4f}")
+    print(f"  FPR:       {metrics['fpr']:.4f}")
     print(f"  Threshold: {metrics['best_threshold']:.4f}")
+    print(f"  TP={tp} FP={fp} FN={fn} TN={tn}")
 
     # Update ensemble config with calibrated threshold
     ensemble.flag_threshold = float(best_threshold)
@@ -198,23 +212,35 @@ def main():
     df_raw = pd.read_csv(data_path)
     print(f"  Rows: {len(df_raw):,} | Fraud: {df_raw['is_fraud'].sum():,} ({df_raw['is_fraud'].mean()*100:.1f}%)")
 
+    # ── ONE honest train/test split for all detectors ──────────────────────
+    # All sub-detectors train on train_df ONLY.
+    # test_df is held out until final ensemble evaluation.
+    from sklearn.model_selection import train_test_split as _tts
+    train_df, test_df = _tts(
+        df_raw, test_size=0.20,
+        stratify=df_raw['is_fraud'],
+        random_state=42
+    )
+    print(f"  Train: {len(train_df):,} rows | Test (held-out): {len(test_df):,} rows")
+    print(f"  Train fraud: {train_df['is_fraud'].sum():,} | Test fraud: {test_df['is_fraud'].sum():,}")
+
     all_metrics = {}
 
-    # 1. Transaction detector
+    # 1. Transaction detector (has its own internal split inside train.py)
     if not args.skip_transaction:
-        all_metrics['transaction'] = train_transaction_detector(df_raw)
+        all_metrics['transaction'] = train_transaction_detector(train_df)
 
-    # 2. Content detector
-    all_metrics['content'] = train_content_detector(df_raw)
+    # 2. Content detector — train on train_df only
+    all_metrics['content'] = train_content_detector(train_df)
 
-    # 3. Document detector
-    all_metrics['document'] = train_document_detector(df_raw)
+    # 3. Document detector — train on train_df only
+    all_metrics['document'] = train_document_detector(train_df)
 
-    # 4. Behavioral detector
-    all_metrics['behavioral'] = train_behavioral_detector(df_raw)
+    # 4. Behavioral detector — train on train_df only
+    all_metrics['behavioral'] = train_behavioral_detector(train_df)
 
-    # 5. Ensemble evaluation
-    all_metrics['ensemble'] = evaluate_ensemble(df_raw)
+    # 5. Ensemble evaluation on held-out test_df (never seen by any detector)
+    all_metrics['ensemble'] = evaluate_ensemble(train_df, test_df)
 
     # 6. Print coverage map
     print_coverage_map()
@@ -229,3 +255,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

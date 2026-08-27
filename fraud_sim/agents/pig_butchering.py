@@ -14,8 +14,12 @@ class PigButcheringAgent(BaseFraudAgent):
             
         victim = random.choice(self.identities)
         
-        # Grooming phase takes weeks
-        start_time = generate_timestamp(start_date, end_date - datetime.timedelta(days=30))
+        # Grooming phase takes weeks — clamp so window never inverts (short scenarios < 30 days)
+        grooming_window_end = end_date - datetime.timedelta(days=30)
+        if grooming_window_end <= start_date:
+            grooming_window_end = start_date  # collapse to point — victim recruited at campaign start
+        start_time = generate_timestamp(start_date, grooming_window_end)
+
         
         # Series of escalating deposits to a crypto exchange or fake platform
         amounts = [
