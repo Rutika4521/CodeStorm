@@ -110,11 +110,7 @@ st.markdown("""
 
     }
 
-    .stApp, .stApp p, .stApp span, .stApp div, .stApp li, .stApp label, .stApp [data-testid="stMarkdownContainer"] {
 
-        color: #1A202C !important; /* Deep Slate (Near Black) for high readability */
-
-    }
 
 
 
@@ -1779,118 +1775,27 @@ elif tab_choice == "🔄 Closed-Loop":
 
     # Architecture diagram — styled HTML cards
 
-    st.subheader("System Architecture — Closed-Loop GenAI Adversarial Feedback")
+    st.subheader("\U0001f504 System Architecture \u2014 Closed-Loop GenAI Adversarial Feedback")
 
+    arc_c1, arc_c2, arc_c3, arc_c4, arc_c5 = st.columns([3, 1, 3, 1, 3])
+    with arc_c1:
+        st.info("\U0001f50d **IDENTIFY**\n\n**40+ GenAI vectors**\nDeepfake, Synthetic ID, LLM Phishing")
+    with arc_c2:
+        st.markdown("<h2 style='text-align:center;color:#C0392B;margin-top:20px;'>\u27a1\ufe0f</h2>", unsafe_allow_html=True)
+    with arc_c3:
+        st.info("\u2694\ufe0f **GENERATE**\n\n**15 stateful agents**\nSynthesize phishing, voice, docs")
+    with arc_c4:
+        st.markdown("<h2 style='text-align:center;color:#C0392B;margin-top:20px;'>\u27a1\ufe0f</h2>", unsafe_allow_html=True)
+    with arc_c5:
+        st.info("\U0001f6e1\ufe0f **DEFEND**\n\n**4-Detector Blue Team**\nXGBoost, LLM Content, LOF")
 
-
-    arch_cols = st.columns([3, 1, 3, 1, 3])
-
-    with arch_cols[0]:
-
-        st.markdown("""
-
-        <div class="arch-card">
-
-            <div style="font-size:2.5rem;">🔍</div>
-
-            <h4>IDENTIFY</h4>
-
-            <p><b>40+ GenAI attack vectors</b></p>
-
-            <p>Research emerging threat:<br>
-
-            Deepfake · LLM Phishing<br>
-
-            Synthetic ID · Prompt Injection</p>
-
-        </div>
-
-        """, unsafe_allow_html=True)
-
-    with arch_cols[1]:
-
-        st.markdown('<div class="arch-arrow">&#10132;</div>', unsafe_allow_html=True)
-
-    with arch_cols[2]:
-
-        st.markdown("""
-
-        <div class="arch-card">
-
-            <div style="font-size:2.5rem;">&#x2694;&#xFE0F;</div>
-
-            <h4>GENERATE</h4>
-
-            <p><b>15 stateful GenAI agents</b></p>
-
-            <p>Synthesize phishing emails,<br>
-
-            voice transcripts, forged docs<br>
-
-            and bot signatures at scale</p>
-
-        </div>
-
-        """, unsafe_allow_html=True)
-
-    with arch_cols[3]:
-
-        st.markdown('<div class="arch-arrow">&#10132;</div>', unsafe_allow_html=True)
-
-    with arch_cols[4]:
-
-        st.markdown("""
-
-        <div class="arch-card">
-
-            <div style="font-size:2.5rem;">&#x1F6E1;&#xFE0F;</div>
-
-            <h4>DEFEND</h4>
-
-            <p><b>4-detector ensemble</b></p>
-
-            <p>XGBoost + Content LR<br>
-
-            Document rules + LOF<br>
-
-            FPR=0.0 · Precision=1.0</p>
-
-        </div>
-
-        """, unsafe_allow_html=True)
-
-
-
-    st.markdown("""
-
-    <div class="arch-feedback">
-
-        <div style="font-size:1.5rem;">&#x1F504;</div>
-
-        <h4>CLOSED-LOOP ADVERSARIAL FEEDBACK ENGINE</h4>
-
-        <p>
-
-        <b>Step 1:</b> Blue Team flags False Negatives on frozen holdout &rarr;
-
-        <b>Step 2:</b> Red Team mutates attack parameters (amounts, timing, vectors) &rarr;
-
-        <b>Step 3:</b> Generate adversarially re-weighted dataset &rarr;
-
-        <b>Step 4:</b> Retrain from scratch &rarr;
-
-        <b>Step 5:</b> Measure improvement on same frozen holdout
-
-        </p>
-
-    </div>
-
-    """, unsafe_allow_html=True)
-
-
-
-    # Red Team Mutation Visualizer
-
+    st.success("\U0001f504 **CLOSED-LOOP ADVERSARIAL FEEDBACK ENGINE**\n\n"
+               "**Step 1:** Blue Team flags False Negatives on frozen holdout \u2192 "
+               "**Step 2:** Red Team mutates attack parameters \u2192 "
+               "**Step 3:** Generate adversarially re-weighted dataset \u2192 "
+               "**Step 4:** Retrain from scratch \u2192 "
+               "**Step 5:** Measure improvement")
+    
     st.divider()
 
     st.subheader("Red Team Mutation Simulator — How Attacks Adapt After Being Blocked")

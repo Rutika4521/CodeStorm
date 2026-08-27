@@ -1,589 +1,9 @@
 [
   {
     "iteration": 1,
-    "dataset_size": 117174,
-    "n_adversarial": 30906,
-    "n_adversarial_fraud": 906,
-    "fraud_mix": {
-      "account_takeover": 0.0007,
-      "mule_network": 0.0007,
-      "check_fraud": 0.0007,
-      "card_testing": 0.0135,
-      "synthetic_identity": 0.4909,
-      "friendly_fraud": 0.4909,
-      "bec_invoice": 0.0007,
-      "nfc_relay": 0.0007,
-      "fake_merchant": 0.0007,
-      "app_scam": 0.0007
-    },
-    "holdout_metrics": {
-      "threshold": 0.8989778757095337,
-      "f1": 0.783289817232376,
-      "precision": 0.9433962264150944,
-      "recall": 0.6696428571428571,
-      "roc_auc": 0.9720375,
-      "pr_auc": 0.7380992704470107,
-      "fpr": 0.0006,
-      "true_positives": 150,
-      "false_positives": 9,
-      "false_negatives": 74,
-      "true_negatives": 14991,
-      "n_holdout": 15224,
-      "n_fraud": 224
-    },
-    "overfit_gap": -0.1913,
-    "per_vector_before": {
-      "ACCOUNT_TAKEOVER": {
-        "n_test_holdout": 33,
-        "tp": 33,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": true
-      },
-      "MULE_LAYERING_L2": {
-        "n_test_holdout": 33,
-        "tp": 33,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": true
-      },
-      "CHECK_CASHOUT": {
-        "n_test_holdout": 15,
-        "tp": 15,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 15 holdout samples -- treat result with caution"
-      },
-      "CARD_TESTING": {
-        "n_test_holdout": 19,
-        "tp": 19,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 19 holdout samples -- treat result with caution"
-      },
-      "SYNTHETIC_ID_NURTURE": {
-        "n_test_holdout": 38,
-        "tp": 0,
-        "fn": 38,
-        "recall": 0.0,
-        "approx_precision": 0.0,
-        "reliable": true
-      },
-      "FRIENDLY_FRAUD_PURCHASE": {
-        "n_test_holdout": 34,
-        "tp": 0,
-        "fn": 34,
-        "recall": 0.0,
-        "approx_precision": 0.0,
-        "reliable": true
-      },
-      "FRIENDLY_FRAUD_CHARGEBACK": {
-        "n_test_holdout": 7,
-        "tp": 7,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 7 holdout samples -- treat result with caution"
-      },
-      "BEC_INVOICE_REDIRECT": {
-        "n_test_holdout": 1,
-        "tp": 1,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 1 holdout samples -- treat result with caution"
-      },
-      "AI_FORGED_CHECK": {
-        "n_test_holdout": 10,
-        "tp": 10,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 10 holdout samples -- treat result with caution"
-      },
-      "MULE_LAYERING_L1": {
-        "n_test_holdout": 18,
-        "tp": 18,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 18 holdout samples -- treat result with caution"
-      },
-      "NFC_RELAY_GHOST_TAP": {
-        "n_test_holdout": 5,
-        "tp": 5,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 5 holdout samples -- treat result with caution"
-      },
-      "FAKE_MERCHANT_TRIANGULATION": {
-        "n_test_holdout": 7,
-        "tp": 7,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 7 holdout samples -- treat result with caution"
-      },
-      "APP_SCAM": {
-        "n_test_holdout": 1,
-        "tp": 1,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 1 holdout samples -- treat result with caution"
-      },
-      "CARDING_CASHOUT": {
-        "n_test_holdout": 3,
-        "tp": 1,
-        "fn": 2,
-        "recall": 0.3333,
-        "approx_precision": 0.3333,
-        "reliable": false,
-        "warning": "Only 3 holdout samples -- treat result with caution"
-      }
-    },
-    "per_vector_after": {
-      "ACCOUNT_TAKEOVER": {
-        "n_test_holdout": 33,
-        "tp": 33,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": true
-      },
-      "MULE_LAYERING_L2": {
-        "n_test_holdout": 33,
-        "tp": 33,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": true
-      },
-      "CHECK_CASHOUT": {
-        "n_test_holdout": 15,
-        "tp": 15,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 15 holdout samples -- treat result with caution"
-      },
-      "CARD_TESTING": {
-        "n_test_holdout": 19,
-        "tp": 19,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 19 holdout samples -- treat result with caution"
-      },
-      "SYNTHETIC_ID_NURTURE": {
-        "n_test_holdout": 38,
-        "tp": 0,
-        "fn": 38,
-        "recall": 0.0,
-        "approx_precision": 0.0,
-        "reliable": true
-      },
-      "FRIENDLY_FRAUD_PURCHASE": {
-        "n_test_holdout": 34,
-        "tp": 0,
-        "fn": 34,
-        "recall": 0.0,
-        "approx_precision": 0.0,
-        "reliable": true
-      },
-      "FRIENDLY_FRAUD_CHARGEBACK": {
-        "n_test_holdout": 7,
-        "tp": 7,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 7 holdout samples -- treat result with caution"
-      },
-      "BEC_INVOICE_REDIRECT": {
-        "n_test_holdout": 1,
-        "tp": 1,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 1 holdout samples -- treat result with caution"
-      },
-      "AI_FORGED_CHECK": {
-        "n_test_holdout": 10,
-        "tp": 10,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 10 holdout samples -- treat result with caution"
-      },
-      "MULE_LAYERING_L1": {
-        "n_test_holdout": 18,
-        "tp": 18,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 18 holdout samples -- treat result with caution"
-      },
-      "NFC_RELAY_GHOST_TAP": {
-        "n_test_holdout": 5,
-        "tp": 5,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 5 holdout samples -- treat result with caution"
-      },
-      "FAKE_MERCHANT_TRIANGULATION": {
-        "n_test_holdout": 7,
-        "tp": 7,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 7 holdout samples -- treat result with caution"
-      },
-      "APP_SCAM": {
-        "n_test_holdout": 1,
-        "tp": 1,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 1 holdout samples -- treat result with caution"
-      },
-      "CARDING_CASHOUT": {
-        "n_test_holdout": 3,
-        "tp": 1,
-        "fn": 2,
-        "recall": 0.3333,
-        "approx_precision": 0.3333,
-        "reliable": false,
-        "warning": "Only 3 holdout samples -- treat result with caution"
-      }
-    },
-    "train_metrics_ref": {
-      "precision": 0.949748743718593,
-      "recall": 0.43448275862068964,
-      "f1": 0.5962145110410094,
-      "roc_auc": 0.9437619190404798,
-      "pr_auc": 0.539880658681031,
-      "fpr": 0.0004347826086956522
-    }
-  },
-  {
-    "iteration": 2,
-    "dataset_size": 148089,
-    "n_adversarial": 30915,
-    "n_adversarial_fraud": 915,
-    "fraud_mix": {
-      "account_takeover": 0.0007,
-      "mule_network": 0.0007,
-      "check_fraud": 0.0007,
-      "card_testing": 0.0135,
-      "synthetic_identity": 0.4909,
-      "friendly_fraud": 0.4909,
-      "bec_invoice": 0.0007,
-      "nfc_relay": 0.0007,
-      "fake_merchant": 0.0007,
-      "app_scam": 0.0007
-    },
-    "holdout_metrics": {
-      "threshold": 0.9467298984527588,
-      "f1": 0.7525773195876289,
-      "precision": 0.8902439024390244,
-      "recall": 0.6517857142857143,
-      "roc_auc": 0.9702761904761905,
-      "pr_auc": 0.7237017787050768,
-      "fpr": 0.0012,
-      "true_positives": 146,
-      "false_positives": 18,
-      "false_negatives": 78,
-      "true_negatives": 14982,
-      "n_holdout": 15224,
-      "n_fraud": 224
-    },
-    "overfit_gap": -0.2917,
-    "per_vector_before": {
-      "ACCOUNT_TAKEOVER": {
-        "n_test_holdout": 33,
-        "tp": 33,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": true
-      },
-      "MULE_LAYERING_L2": {
-        "n_test_holdout": 33,
-        "tp": 33,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": true
-      },
-      "CHECK_CASHOUT": {
-        "n_test_holdout": 15,
-        "tp": 15,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 15 holdout samples -- treat result with caution"
-      },
-      "CARD_TESTING": {
-        "n_test_holdout": 19,
-        "tp": 19,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 19 holdout samples -- treat result with caution"
-      },
-      "SYNTHETIC_ID_NURTURE": {
-        "n_test_holdout": 38,
-        "tp": 0,
-        "fn": 38,
-        "recall": 0.0,
-        "approx_precision": 0.0,
-        "reliable": true
-      },
-      "FRIENDLY_FRAUD_PURCHASE": {
-        "n_test_holdout": 34,
-        "tp": 0,
-        "fn": 34,
-        "recall": 0.0,
-        "approx_precision": 0.0,
-        "reliable": true
-      },
-      "FRIENDLY_FRAUD_CHARGEBACK": {
-        "n_test_holdout": 7,
-        "tp": 7,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 7 holdout samples -- treat result with caution"
-      },
-      "BEC_INVOICE_REDIRECT": {
-        "n_test_holdout": 1,
-        "tp": 1,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 1 holdout samples -- treat result with caution"
-      },
-      "AI_FORGED_CHECK": {
-        "n_test_holdout": 10,
-        "tp": 10,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 10 holdout samples -- treat result with caution"
-      },
-      "MULE_LAYERING_L1": {
-        "n_test_holdout": 18,
-        "tp": 18,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 18 holdout samples -- treat result with caution"
-      },
-      "NFC_RELAY_GHOST_TAP": {
-        "n_test_holdout": 5,
-        "tp": 5,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 5 holdout samples -- treat result with caution"
-      },
-      "FAKE_MERCHANT_TRIANGULATION": {
-        "n_test_holdout": 7,
-        "tp": 7,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 7 holdout samples -- treat result with caution"
-      },
-      "APP_SCAM": {
-        "n_test_holdout": 1,
-        "tp": 1,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 1 holdout samples -- treat result with caution"
-      },
-      "CARDING_CASHOUT": {
-        "n_test_holdout": 3,
-        "tp": 1,
-        "fn": 2,
-        "recall": 0.3333,
-        "approx_precision": 0.3333,
-        "reliable": false,
-        "warning": "Only 3 holdout samples -- treat result with caution"
-      }
-    },
-    "per_vector_after": {
-      "ACCOUNT_TAKEOVER": {
-        "n_test_holdout": 33,
-        "tp": 33,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": true
-      },
-      "MULE_LAYERING_L2": {
-        "n_test_holdout": 33,
-        "tp": 30,
-        "fn": 3,
-        "recall": 0.9091,
-        "approx_precision": 0.9091,
-        "reliable": true
-      },
-      "CHECK_CASHOUT": {
-        "n_test_holdout": 15,
-        "tp": 15,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 15 holdout samples -- treat result with caution"
-      },
-      "CARD_TESTING": {
-        "n_test_holdout": 19,
-        "tp": 19,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 19 holdout samples -- treat result with caution"
-      },
-      "SYNTHETIC_ID_NURTURE": {
-        "n_test_holdout": 38,
-        "tp": 0,
-        "fn": 38,
-        "recall": 0.0,
-        "approx_precision": 0.0,
-        "reliable": true
-      },
-      "FRIENDLY_FRAUD_PURCHASE": {
-        "n_test_holdout": 34,
-        "tp": 0,
-        "fn": 34,
-        "recall": 0.0,
-        "approx_precision": 0.0,
-        "reliable": true
-      },
-      "FRIENDLY_FRAUD_CHARGEBACK": {
-        "n_test_holdout": 7,
-        "tp": 7,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 7 holdout samples -- treat result with caution"
-      },
-      "BEC_INVOICE_REDIRECT": {
-        "n_test_holdout": 1,
-        "tp": 1,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 1 holdout samples -- treat result with caution"
-      },
-      "AI_FORGED_CHECK": {
-        "n_test_holdout": 10,
-        "tp": 10,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 10 holdout samples -- treat result with caution"
-      },
-      "MULE_LAYERING_L1": {
-        "n_test_holdout": 18,
-        "tp": 18,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 18 holdout samples -- treat result with caution"
-      },
-      "NFC_RELAY_GHOST_TAP": {
-        "n_test_holdout": 5,
-        "tp": 5,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 5 holdout samples -- treat result with caution"
-      },
-      "FAKE_MERCHANT_TRIANGULATION": {
-        "n_test_holdout": 7,
-        "tp": 7,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 7 holdout samples -- treat result with caution"
-      },
-      "APP_SCAM": {
-        "n_test_holdout": 1,
-        "tp": 1,
-        "fn": 0,
-        "recall": 1.0,
-        "approx_precision": 1.0,
-        "reliable": false,
-        "warning": "Only 1 holdout samples -- treat result with caution"
-      },
-      "CARDING_CASHOUT": {
-        "n_test_holdout": 3,
-        "tp": 0,
-        "fn": 3,
-        "recall": 0.0,
-        "approx_precision": 0.0,
-        "reliable": false,
-        "warning": "Only 3 holdout samples -- treat result with caution"
-      }
-    },
-    "train_metrics_ref": {
-      "precision": 0.9008264462809917,
-      "recall": 0.35275080906148865,
-      "f1": 0.5069767441860465,
-      "roc_auc": 0.9363849737752483,
-      "pr_auc": 0.47532278135185374,
-      "fpr": 0.0008275862068965517
-    }
-  },
-  {
-    "iteration": 3,
-    "dataset_size": 179022,
-    "n_adversarial": 30933,
-    "n_adversarial_fraud": 933,
+    "dataset_size": 117194,
+    "n_adversarial": 30926,
+    "n_adversarial_fraud": 926,
     "fraud_mix": {
       "account_takeover": 0.0006,
       "mule_network": 0.0055,
@@ -597,21 +17,21 @@
       "app_scam": 0.0006
     },
     "holdout_metrics": {
-      "threshold": 0.9227191805839539,
-      "f1": 0.7570332480818415,
-      "precision": 0.8862275449101796,
-      "recall": 0.6607142857142857,
-      "roc_auc": 0.9722095238095237,
-      "pr_auc": 0.7258582713579105,
-      "fpr": 0.0012666666666666666,
-      "true_positives": 148,
-      "false_positives": 19,
-      "false_negatives": 76,
-      "true_negatives": 14981,
+      "threshold": 0.8899662494659424,
+      "f1": 0.7780678851174935,
+      "precision": 0.9371069182389937,
+      "recall": 0.6651785714285714,
+      "roc_auc": 0.9737569940476191,
+      "pr_auc": 0.7306939186455481,
+      "fpr": 0.0006666666666666666,
+      "true_positives": 149,
+      "false_positives": 10,
+      "false_negatives": 75,
+      "true_negatives": 14990,
       "n_holdout": 15224,
       "n_fraud": 224
     },
-    "overfit_gap": -0.3328,
+    "overfit_gap": -0.1906,
     "per_vector_before": {
       "ACCOUNT_TAKEOVER": {
         "n_test_holdout": 33,
@@ -747,10 +167,300 @@
       },
       "MULE_LAYERING_L2": {
         "n_test_holdout": 33,
-        "tp": 31,
-        "fn": 2,
-        "recall": 0.9394,
-        "approx_precision": 0.9394,
+        "tp": 33,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": true
+      },
+      "CHECK_CASHOUT": {
+        "n_test_holdout": 15,
+        "tp": 15,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 15 holdout samples -- treat result with caution"
+      },
+      "CARD_TESTING": {
+        "n_test_holdout": 19,
+        "tp": 19,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 19 holdout samples -- treat result with caution"
+      },
+      "SYNTHETIC_ID_NURTURE": {
+        "n_test_holdout": 38,
+        "tp": 0,
+        "fn": 38,
+        "recall": 0.0,
+        "approx_precision": 0.0,
+        "reliable": true
+      },
+      "FRIENDLY_FRAUD_PURCHASE": {
+        "n_test_holdout": 34,
+        "tp": 0,
+        "fn": 34,
+        "recall": 0.0,
+        "approx_precision": 0.0,
+        "reliable": true
+      },
+      "FRIENDLY_FRAUD_CHARGEBACK": {
+        "n_test_holdout": 7,
+        "tp": 7,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 7 holdout samples -- treat result with caution"
+      },
+      "BEC_INVOICE_REDIRECT": {
+        "n_test_holdout": 1,
+        "tp": 1,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 1 holdout samples -- treat result with caution"
+      },
+      "AI_FORGED_CHECK": {
+        "n_test_holdout": 10,
+        "tp": 10,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 10 holdout samples -- treat result with caution"
+      },
+      "MULE_LAYERING_L1": {
+        "n_test_holdout": 18,
+        "tp": 18,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 18 holdout samples -- treat result with caution"
+      },
+      "NFC_RELAY_GHOST_TAP": {
+        "n_test_holdout": 5,
+        "tp": 5,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 5 holdout samples -- treat result with caution"
+      },
+      "FAKE_MERCHANT_TRIANGULATION": {
+        "n_test_holdout": 7,
+        "tp": 7,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 7 holdout samples -- treat result with caution"
+      },
+      "APP_SCAM": {
+        "n_test_holdout": 1,
+        "tp": 1,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 1 holdout samples -- treat result with caution"
+      },
+      "CARDING_CASHOUT": {
+        "n_test_holdout": 3,
+        "tp": 0,
+        "fn": 3,
+        "recall": 0.0,
+        "approx_precision": 0.0,
+        "reliable": false,
+        "warning": "Only 3 holdout samples -- treat result with caution"
+      }
+    },
+    "train_metrics_ref": {
+      "precision": 0.881578947368421,
+      "recall": 0.45785876993166286,
+      "f1": 0.6026986506746627,
+      "roc_auc": 0.9505379320590275,
+      "pr_auc": 0.578831495730913,
+      "fpr": 0.0011739130434782609
+    }
+  },
+  {
+    "iteration": 2,
+    "dataset_size": 148098,
+    "n_adversarial": 30904,
+    "n_adversarial_fraud": 904,
+    "fraud_mix": {
+      "account_takeover": 0.0006,
+      "mule_network": 0.0006,
+      "check_fraud": 0.0006,
+      "card_testing": 0.0299,
+      "synthetic_identity": 0.4828,
+      "friendly_fraud": 0.4828,
+      "bec_invoice": 0.0006,
+      "nfc_relay": 0.0006,
+      "fake_merchant": 0.0006,
+      "app_scam": 0.0006
+    },
+    "holdout_metrics": {
+      "threshold": 0.9191254377365112,
+      "f1": 0.7700258397932817,
+      "precision": 0.9141104294478528,
+      "recall": 0.6651785714285714,
+      "roc_auc": 0.9695644345238095,
+      "pr_auc": 0.7209463791914926,
+      "fpr": 0.0009333333333333333,
+      "true_positives": 149,
+      "false_positives": 14,
+      "false_negatives": 75,
+      "true_negatives": 14986,
+      "n_holdout": 15224,
+      "n_fraud": 224
+    },
+    "overfit_gap": -0.2828,
+    "per_vector_before": {
+      "ACCOUNT_TAKEOVER": {
+        "n_test_holdout": 33,
+        "tp": 33,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": true
+      },
+      "MULE_LAYERING_L2": {
+        "n_test_holdout": 33,
+        "tp": 33,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": true
+      },
+      "CHECK_CASHOUT": {
+        "n_test_holdout": 15,
+        "tp": 15,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 15 holdout samples -- treat result with caution"
+      },
+      "CARD_TESTING": {
+        "n_test_holdout": 19,
+        "tp": 19,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 19 holdout samples -- treat result with caution"
+      },
+      "SYNTHETIC_ID_NURTURE": {
+        "n_test_holdout": 38,
+        "tp": 0,
+        "fn": 38,
+        "recall": 0.0,
+        "approx_precision": 0.0,
+        "reliable": true
+      },
+      "FRIENDLY_FRAUD_PURCHASE": {
+        "n_test_holdout": 34,
+        "tp": 0,
+        "fn": 34,
+        "recall": 0.0,
+        "approx_precision": 0.0,
+        "reliable": true
+      },
+      "FRIENDLY_FRAUD_CHARGEBACK": {
+        "n_test_holdout": 7,
+        "tp": 7,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 7 holdout samples -- treat result with caution"
+      },
+      "BEC_INVOICE_REDIRECT": {
+        "n_test_holdout": 1,
+        "tp": 1,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 1 holdout samples -- treat result with caution"
+      },
+      "AI_FORGED_CHECK": {
+        "n_test_holdout": 10,
+        "tp": 10,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 10 holdout samples -- treat result with caution"
+      },
+      "MULE_LAYERING_L1": {
+        "n_test_holdout": 18,
+        "tp": 18,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 18 holdout samples -- treat result with caution"
+      },
+      "NFC_RELAY_GHOST_TAP": {
+        "n_test_holdout": 5,
+        "tp": 5,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 5 holdout samples -- treat result with caution"
+      },
+      "FAKE_MERCHANT_TRIANGULATION": {
+        "n_test_holdout": 7,
+        "tp": 7,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 7 holdout samples -- treat result with caution"
+      },
+      "APP_SCAM": {
+        "n_test_holdout": 1,
+        "tp": 1,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 1 holdout samples -- treat result with caution"
+      },
+      "CARDING_CASHOUT": {
+        "n_test_holdout": 3,
+        "tp": 0,
+        "fn": 3,
+        "recall": 0.0,
+        "approx_precision": 0.0,
+        "reliable": false,
+        "warning": "Only 3 holdout samples -- treat result with caution"
+      }
+    },
+    "per_vector_after": {
+      "ACCOUNT_TAKEOVER": {
+        "n_test_holdout": 33,
+        "tp": 33,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": true
+      },
+      "MULE_LAYERING_L2": {
+        "n_test_holdout": 33,
+        "tp": 32,
+        "fn": 1,
+        "recall": 0.9697,
+        "approx_precision": 0.9697,
         "reliable": true
       },
       "CHECK_CASHOUT": {
@@ -861,12 +571,302 @@
       }
     },
     "train_metrics_ref": {
-      "precision": 0.8561872909698997,
-      "recall": 0.31840796019900497,
-      "f1": 0.4641885766092475,
-      "roc_auc": 0.9315283422605837,
-      "pr_auc": 0.44391835192253676,
-      "fpr": 0.0012285363275334991
+      "precision": 0.9019607843137255,
+      "recall": 0.3709677419354839,
+      "f1": 0.5257142857142857,
+      "roc_auc": 0.9399856785317019,
+      "pr_auc": 0.49475495449427126,
+      "fpr": 0.0008620689655172414
+    }
+  },
+  {
+    "iteration": 3,
+    "dataset_size": 179028,
+    "n_adversarial": 30930,
+    "n_adversarial_fraud": 930,
+    "fraud_mix": {
+      "account_takeover": 0.0007,
+      "mule_network": 0.0007,
+      "check_fraud": 0.0007,
+      "card_testing": 0.0135,
+      "synthetic_identity": 0.4909,
+      "friendly_fraud": 0.4909,
+      "bec_invoice": 0.0007,
+      "nfc_relay": 0.0007,
+      "fake_merchant": 0.0007,
+      "app_scam": 0.0007
+    },
+    "holdout_metrics": {
+      "threshold": 0.9188674092292786,
+      "f1": 0.74,
+      "precision": 0.8409090909090909,
+      "recall": 0.6607142857142857,
+      "roc_auc": 0.9715785714285714,
+      "pr_auc": 0.7100827770040028,
+      "fpr": 0.0018666666666666666,
+      "true_positives": 148,
+      "false_positives": 28,
+      "false_negatives": 76,
+      "true_negatives": 14972,
+      "n_holdout": 15224,
+      "n_fraud": 224
+    },
+    "overfit_gap": -0.3139,
+    "per_vector_before": {
+      "ACCOUNT_TAKEOVER": {
+        "n_test_holdout": 33,
+        "tp": 33,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": true
+      },
+      "MULE_LAYERING_L2": {
+        "n_test_holdout": 33,
+        "tp": 32,
+        "fn": 1,
+        "recall": 0.9697,
+        "approx_precision": 0.9697,
+        "reliable": true
+      },
+      "CHECK_CASHOUT": {
+        "n_test_holdout": 15,
+        "tp": 15,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 15 holdout samples -- treat result with caution"
+      },
+      "CARD_TESTING": {
+        "n_test_holdout": 19,
+        "tp": 19,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 19 holdout samples -- treat result with caution"
+      },
+      "SYNTHETIC_ID_NURTURE": {
+        "n_test_holdout": 38,
+        "tp": 0,
+        "fn": 38,
+        "recall": 0.0,
+        "approx_precision": 0.0,
+        "reliable": true
+      },
+      "FRIENDLY_FRAUD_PURCHASE": {
+        "n_test_holdout": 34,
+        "tp": 0,
+        "fn": 34,
+        "recall": 0.0,
+        "approx_precision": 0.0,
+        "reliable": true
+      },
+      "FRIENDLY_FRAUD_CHARGEBACK": {
+        "n_test_holdout": 7,
+        "tp": 7,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 7 holdout samples -- treat result with caution"
+      },
+      "BEC_INVOICE_REDIRECT": {
+        "n_test_holdout": 1,
+        "tp": 1,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 1 holdout samples -- treat result with caution"
+      },
+      "AI_FORGED_CHECK": {
+        "n_test_holdout": 10,
+        "tp": 10,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 10 holdout samples -- treat result with caution"
+      },
+      "MULE_LAYERING_L1": {
+        "n_test_holdout": 18,
+        "tp": 18,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 18 holdout samples -- treat result with caution"
+      },
+      "NFC_RELAY_GHOST_TAP": {
+        "n_test_holdout": 5,
+        "tp": 5,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 5 holdout samples -- treat result with caution"
+      },
+      "FAKE_MERCHANT_TRIANGULATION": {
+        "n_test_holdout": 7,
+        "tp": 7,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 7 holdout samples -- treat result with caution"
+      },
+      "APP_SCAM": {
+        "n_test_holdout": 1,
+        "tp": 1,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 1 holdout samples -- treat result with caution"
+      },
+      "CARDING_CASHOUT": {
+        "n_test_holdout": 3,
+        "tp": 1,
+        "fn": 2,
+        "recall": 0.3333,
+        "approx_precision": 0.3333,
+        "reliable": false,
+        "warning": "Only 3 holdout samples -- treat result with caution"
+      }
+    },
+    "per_vector_after": {
+      "ACCOUNT_TAKEOVER": {
+        "n_test_holdout": 33,
+        "tp": 33,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": true
+      },
+      "MULE_LAYERING_L2": {
+        "n_test_holdout": 33,
+        "tp": 32,
+        "fn": 1,
+        "recall": 0.9697,
+        "approx_precision": 0.9697,
+        "reliable": true
+      },
+      "CHECK_CASHOUT": {
+        "n_test_holdout": 15,
+        "tp": 14,
+        "fn": 1,
+        "recall": 0.9333,
+        "approx_precision": 0.9333,
+        "reliable": false,
+        "warning": "Only 15 holdout samples -- treat result with caution"
+      },
+      "CARD_TESTING": {
+        "n_test_holdout": 19,
+        "tp": 19,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 19 holdout samples -- treat result with caution"
+      },
+      "SYNTHETIC_ID_NURTURE": {
+        "n_test_holdout": 38,
+        "tp": 0,
+        "fn": 38,
+        "recall": 0.0,
+        "approx_precision": 0.0,
+        "reliable": true
+      },
+      "FRIENDLY_FRAUD_PURCHASE": {
+        "n_test_holdout": 34,
+        "tp": 0,
+        "fn": 34,
+        "recall": 0.0,
+        "approx_precision": 0.0,
+        "reliable": true
+      },
+      "FRIENDLY_FRAUD_CHARGEBACK": {
+        "n_test_holdout": 7,
+        "tp": 7,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 7 holdout samples -- treat result with caution"
+      },
+      "BEC_INVOICE_REDIRECT": {
+        "n_test_holdout": 1,
+        "tp": 1,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 1 holdout samples -- treat result with caution"
+      },
+      "AI_FORGED_CHECK": {
+        "n_test_holdout": 10,
+        "tp": 10,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 10 holdout samples -- treat result with caution"
+      },
+      "MULE_LAYERING_L1": {
+        "n_test_holdout": 18,
+        "tp": 18,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 18 holdout samples -- treat result with caution"
+      },
+      "NFC_RELAY_GHOST_TAP": {
+        "n_test_holdout": 5,
+        "tp": 5,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 5 holdout samples -- treat result with caution"
+      },
+      "FAKE_MERCHANT_TRIANGULATION": {
+        "n_test_holdout": 7,
+        "tp": 7,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 7 holdout samples -- treat result with caution"
+      },
+      "APP_SCAM": {
+        "n_test_holdout": 1,
+        "tp": 1,
+        "fn": 0,
+        "recall": 1.0,
+        "approx_precision": 1.0,
+        "reliable": false,
+        "warning": "Only 1 holdout samples -- treat result with caution"
+      },
+      "CARDING_CASHOUT": {
+        "n_test_holdout": 3,
+        "tp": 1,
+        "fn": 2,
+        "recall": 0.3333,
+        "approx_precision": 0.3333,
+        "reliable": false,
+        "warning": "Only 3 holdout samples -- treat result with caution"
+      }
+    },
+    "train_metrics_ref": {
+      "precision": 0.827922077922078,
+      "recall": 0.3163771712158809,
+      "f1": 0.4578096947935368,
+      "roc_auc": 0.9330426976249557,
+      "pr_auc": 0.44306510714820607,
+      "fpr": 0.0015142857142857143
     }
   }
 ]
