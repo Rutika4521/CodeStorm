@@ -24,14 +24,16 @@ def print_statistics(transactions: List[Transaction]):
     print(f"Legitimate:           {num_legit:,} ({num_legit/total*100:.1f}%)")
     print(f"Fraudulent:           {num_fraud:,} ({num_fraud/total*100:.1f}%)")
     print(f"\nTotal Value:          ${total_val:,.2f}")
-    print(f"Fraud Value:          ${fraud_val:,.2f} ({fraud_val/total_val*100:.1f}% of total value)")
+    value_share = (fraud_val / total_val * 100) if total_val else 0.0
+    print(f"Fraud Value:          ${fraud_val:,.2f} ({value_share:.1f}% of total value)")
     
     print("\n" + "-"*45)
     print(" Fraud By Type (Count):")
     fraud_types = Counter([t.fraud_type for t in fraud_txns if t.fraud_type])
     for ftype, count in fraud_types.most_common():
         val = sum(t.amount for t in fraud_txns if t.fraud_type == ftype)
-        print(f"  {ftype:<25} {count:>5,}\t({count/num_fraud*100:4.1f}%)\t${val:,.2f}")
+        share = (count / num_fraud * 100) if num_fraud else 0.0
+        print(f"  {ftype:<25} {count:>5,}\t({share:4.1f}%)\t${val:,.2f}")
         
     print("\n" + "-"*45)
     rails = Counter([t.payment_rail for t in transactions])

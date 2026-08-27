@@ -67,10 +67,26 @@ CATEGORICAL_FEATURES = ['payment_rail', 'channel', 'auth_method', 'currency']
 TARGET_ENCODED_FEATURES = ['receiver_mcc']
 
 
-def load_and_engineer_features(filepath: Path) -> tuple[pd.DataFrame, pd.Series]:
-    """Load CSV and engineer rich behavioral features without leaking target info."""
-    print(f"Loading data from {filepath}...")
-    df = pd.read_csv(filepath, low_memory=False)
+def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Build the model feature frame from raw transaction rows.
+
+    This is deliberately shared by batch training and real-time inference.  Keeping
+    the transformation in one place prevents a particularly dangerous failure mode:
+    a valid model being loaded while inference silently supplies a different set of
+    columns (and therefore returns fallback scores).
+    """
+    df = df.copy()
+
+    # Inference requests may omit optional fields; use the same deterministic
+    # defaults as the training data rather than letting ColumnTransformer fail.
+    defaults = {
+        'timestamp': pd.NaT, 'amount': 0.0, 'auth_method': 'NONE',
+        'payment_rail': 'ACH', 'channel': 'MOBILE', 'currency': 'USD',
+        'receiver_mcc': 'MISSING',
+    }
+    for column, default in defaults.items():
+        if column not in df.columns:
+            df[column] = default
 
     # ── Temporal ─────────────────────────────────────────────────────
     df['timestamp'] = pd.to_datetime(df['timestamp'], errors='coerce')
@@ -101,25 +117,40 @@ def load_and_engineer_features(filepath: Path) -> tuple[pd.DataFrame, pd.Series]
 
     # ── Authentication risk ───────────────────────────────────────────
     auth_risk = {'NONE': 3, 'PIN': 2, 'PASSWORD': 1, 'OTP': 1, 'BIOMETRIC': 0, 'MFA': 0}
-    df['auth_risk_score'] = df['auth_method'].fillna('NONE').str.upper().map(
+    df['auth_risk_score'] = df['auth_method'].fillna('NONE').astype(str).str.upper().map(
         lambda x: auth_risk.get(x, 1)
     ).astype(int)
 
     # ── Payment rail risk ─────────────────────────────────────────────
     rail_risk = {'CRYPTO': 3, 'P2P': 2, 'RTP': 1, 'ACH': 0, 'WIRE': 0, 'CARD': 0}
-    df['rail_risk_score'] = df['payment_rail'].fillna('ACH').str.upper().map(
+    df['rail_risk_score'] = df['payment_rail'].fillna('ACH').astype(str).str.upper().map(
         lambda x: rail_risk.get(x, 1)
     ).astype(int)
 
+    # CSV inference can infer an all-numeric MCC as int64.  Normalize every
+    # categorical field before the string-valued imputers/encoders see it.
+    for column in CATEGORICAL_FEATURES + TARGET_ENCODED_FEATURES:
+        df[column] = df[column].fillna('MISSING').astype(str)
+
     # ── Target ────────────────────────────────────────────────────────
-    df['is_fraud'] = df['is_fraud'].astype(int)
+    if 'is_fraud' in df.columns:
+        df['is_fraud'] = pd.to_numeric(df['is_fraud'], errors='coerce').fillna(0).astype(int)
 
     # Drop leaking columns
     cols_to_drop = [c for c in CHEAT_COLS + ID_COLS + ['timestamp', 'status']
                     if c in df.columns]
 
-    X = df.drop(columns=cols_to_drop + ['is_fraud'], errors='ignore')
-    y = df['is_fraud']
+    return df.drop(columns=cols_to_drop + ['is_fraud'], errors='ignore')
+
+
+def load_and_engineer_features(filepath: Path) -> tuple[pd.DataFrame, pd.Series]:
+    """Load CSV and engineer rich behavioral features without leaking target info."""
+    print(f"Loading data from {filepath}...")
+    df = pd.read_csv(filepath, low_memory=False)
+    if 'is_fraud' not in df.columns:
+        raise ValueError(f"Dataset {filepath} is missing required 'is_fraud' column")
+    y = pd.to_numeric(df['is_fraud'], errors='coerce').fillna(0).astype(int)
+    X = engineer_features(df)
 
     return X, y
 
@@ -176,9 +207,13 @@ def build_pipeline(scale_pos_weight: float = 1.0) -> Pipeline:
 def find_best_threshold(y_true, y_proba) -> tuple[float, float]:
     """Find the probability threshold that maximises F1-score."""
     precision, recall, thresholds = precision_recall_curve(y_true, y_proba)
-    f1_scores = 2 * precision * recall / (precision + recall + 1e-8)
+    if len(thresholds) == 0:
+        return 0.5, float(f1_score(y_true, (y_proba >= 0.5).astype(int), zero_division=0))
+    # precision_recall_curve returns one extra endpoint without a threshold;
+    # never select that endpoint and then silently fall back to 0.5.
+    f1_scores = 2 * precision[:-1] * recall[:-1] / (precision[:-1] + recall[:-1] + 1e-8)
     best_idx = np.argmax(f1_scores)
-    best_threshold = float(thresholds[best_idx]) if best_idx < len(thresholds) else 0.5
+    best_threshold = float(thresholds[best_idx])
     best_f1 = float(f1_scores[best_idx])
     return best_threshold, best_f1
 
@@ -186,12 +221,12 @@ def find_best_threshold(y_true, y_proba) -> tuple[float, float]:
 def evaluate_at_threshold(y_true, y_proba, threshold: float) -> dict:
     """Evaluate model at a specific probability threshold."""
     y_pred = (y_proba >= threshold).astype(int)
-    cm = confusion_matrix(y_true, y_pred)
+    cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
     tn, fp, fn, tp = cm.ravel()
 
     prec_curve, rec_curve, _ = precision_recall_curve(y_true, y_proba)
     pr_auc_val = auc(rec_curve, prec_curve)
-    roc_auc_val = roc_auc_score(y_true, y_proba)
+    roc_auc_val = roc_auc_score(y_true, y_proba) if len(np.unique(y_true)) > 1 else 0.5
 
     return {
         'threshold': threshold,
@@ -365,7 +400,11 @@ def train(data_path: Path = None, save_model: bool = True) -> dict:
     # ── Save ──
     if save_model:
         MODEL_DIR.mkdir(parents=True, exist_ok=True)
-        joblib.dump({'pipeline': final_pipeline, 'threshold': best_threshold}, MODEL_PATH)
+        model_bundle = {'pipeline': final_pipeline, 'threshold': best_threshold}
+        joblib.dump(model_bundle, MODEL_PATH)
+        # The ensemble's TransactionDetector prefers this explicit name. Keep the
+        # two artifacts synchronized when this standalone/closed-loop trainer runs.
+        joblib.dump(model_bundle, MODEL_DIR / "transaction_model.pkl")
         print(f"Model saved to: {MODEL_PATH}")
 
         with open(RESULTS_PATH, 'w') as f:

@@ -168,7 +168,7 @@ class ContentDetector:
         # Find optimal threshold on the 20% held-out set
         probas_te = probe_pipeline.predict_proba(X_te)[:, 1]
         p, r, thresholds = precision_recall_curve(y_te, probas_te)
-        f1s = 2 * p * r / (p + r + 1e-8)
+        f1s = 2 * p[:-1] * r[:-1] / (p[:-1] + r[:-1] + 1e-8) if len(thresholds) else np.array([0.0])
         best_idx = np.argmax(f1s)
         self.threshold = float(thresholds[best_idx]) if len(thresholds) > best_idx else 0.5
 

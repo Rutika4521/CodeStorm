@@ -21,7 +21,11 @@ class LegitimateGenerator:
         sender = random.choice(self.identities) if self.identities else generate_identity()
         receiver = random.choice(self.merchants)
         
-        rail = random.choice(["CARD_CNP", "CARD_CP", "ACH", "RTP"])
+        rail = random.choices(
+            ['CARD_CNP', 'CARD_CP', 'ACH', 'RTP', 'WIRE', 'P2P', 'CHECK', 'CRYPTO'],
+            weights=[30, 25, 25, 10, 4, 3, 2, 1],
+            k=1
+        )[0]
         if rail in ["CARD_CNP", "CARD_CP"]:
             amount = generate_retail_amount()
             account = mask_card(generate_card_number())
@@ -45,7 +49,7 @@ class LegitimateGenerator:
             currency=config.BASE_CURRENCY,
             payment_rail=rail,
             channel="ONLINE" if rail == "CARD_CNP" else "MOBILE",
-            auth_method="PASSWORD",
+            auth_method=random.choice(['PASSWORD', 'PASSWORD', 'PASSWORD', 'MFA', 'BIOMETRIC', 'PIN', 'NONE']),
             status="APPROVED",
             is_fraud=False
         )

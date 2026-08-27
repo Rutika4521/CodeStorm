@@ -156,7 +156,8 @@ class DocumentDetector:
             doc_labels_tr = labels_tr[doc_mask_tr]
             if len(np.unique(doc_labels_tr)) > 1:
                 p, r, thresholds = precision_recall_curve(doc_labels_tr, doc_scores_tr)
-                f1s = 2 * p * r / (p + r + 1e-8)
+                f1s = (2 * p[:-1] * r[:-1] /
+                       (p[:-1] + r[:-1] + 1e-8)) if len(thresholds) else np.array([0.0])
                 best_idx = np.argmax(f1s)
                 self.thresholds['document'] = float(thresholds[best_idx]) if len(thresholds) > best_idx else 0.35
             else:

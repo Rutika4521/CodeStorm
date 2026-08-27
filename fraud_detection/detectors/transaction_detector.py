@@ -60,19 +60,11 @@ class TransactionDetector:
         return self.pipeline is not None
 
     def _engineer(self, df: pd.DataFrame) -> pd.DataFrame:
-        df = df.copy()
-        if 'timestamp' in df.columns:
-            ts = pd.to_datetime(df['timestamp'], errors='coerce')
-            df['hour_of_day'] = ts.dt.hour.fillna(12).astype(int)
-            df['day_of_week'] = ts.dt.dayofweek.fillna(0).astype(int)
-        else:
-            df['hour_of_day'] = 12
-            df['day_of_week'] = 0
-        df['log_amount'] = np.log1p(df['amount'].clip(lower=0))
-        drop = [c for c in CHEAT_COLS + ID_COLS + ['timestamp', 'status', 'is_fraud']
-                if c in df.columns]
-        df.drop(columns=drop, inplace=True)
-        return df
+        # Keep inference exactly aligned with fraud_detection.train.  The previous
+        # local implementation omitted engineered columns such as is_night_txn and
+        # amount_bucket, causing the pipeline to throw and score every row as zero.
+        from fraud_detection.train import engineer_features
+        return engineer_features(df)
 
     def score(self, df: pd.DataFrame) -> np.ndarray:
         """Return fraud probability scores for each row."""
@@ -81,7 +73,12 @@ class TransactionDetector:
         X = self._engineer(df)
         try:
             return self.pipeline.predict_proba(X)[:, 1]
-        except Exception:
+        except Exception as exc:
+            # Do not hide schema/model errors: a zero score makes the whole ensemble
+            # look healthy while disabling its primary detector.  Preserve the API
+            # shape but expose the reason to callers through a warning.
+            import warnings
+            warnings.warn(f"Transaction detector scoring failed: {exc}", RuntimeWarning)
             return np.zeros(len(df))
 
     def predict(self, df: pd.DataFrame) -> np.ndarray:

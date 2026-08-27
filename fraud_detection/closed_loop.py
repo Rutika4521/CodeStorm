@@ -19,7 +19,7 @@ DESIGN PRINCIPLES
 
 4. FULL PER-VECTOR TABLE — Every iteration reports, for every fraud type:
      total examples  |  test-shard size  |  TP  |  FP  |  FN
-     precision  |  recall  |  FPR
+     capture rate (recall)  |  FPR
 
 5. SAMPLE-COUNT TRANSPARENCY — "100% detection" on 3 examples means nothing
    and is flagged with a warning.
@@ -33,6 +33,7 @@ import warnings
 import pandas as pd
 import numpy as np
 import joblib
+import shutil
 from pathlib import Path
 from collections import Counter, defaultdict
 
@@ -55,6 +56,7 @@ HOLDOUT_FRACTION = 0.15          # fraction of original data frozen as holdout
 MAX_VECTOR_WEIGHT = 0.30         # cap: no single vector > 30% of adversarial budget
 MIN_RELIABLE_SAMPLES = 30        # warn when per-vector test count < this
 OVERFIT_WARN_THRESHOLD = 0.08    # warn if train-holdout F1 gap > this
+MAX_ADVERSARIAL_TRAIN_FRACTION = 0.25  # bound synthetic rows to limit memorisation
 
 
 # ---- Step 0: Carve frozen holdout --------------------------------------------
@@ -130,12 +132,10 @@ def evaluate_on_holdout(holdout_path: Path):
     fraud_type_col = fraud_type_col.reset_index(drop=True)
     y_reset = y.reset_index(drop=True)
     y_pred_s  = pd.Series(y_pred, index=y_reset.index)
-    y_proba_s = pd.Series(y_proba, index=y_reset.index)
 
     fraud_mask  = y_reset == 1
     fraud_ftypes = fraud_type_col[fraud_mask]
     fraud_pred   = y_pred_s[fraud_mask]
-    fraud_proba  = y_proba_s[fraud_mask]
 
     per_vector = {}
     for ftype in fraud_ftypes.dropna().unique():
@@ -144,14 +144,14 @@ def evaluate_on_holdout(holdout_path: Path):
         n_tp    = int(fraud_pred[mask2].sum())
         n_fn    = n_test - n_tp
         rec     = n_tp / n_test if n_test > 0 else 0.0
-        prec_approx = float(np.mean(fraud_proba[mask2] >= threshold)) if n_test >= 5 else rec
-
         entry = {
             'n_test_holdout':   n_test,
             'tp':               n_tp,
             'fn':               n_fn,
             'recall':           round(rec, 4),
-            'approx_precision': round(prec_approx, 4),
+            # A fraud-type slice has no negative examples, so precision cannot be
+            # estimated for that slice.  Store only the identifiable capture rate.
+            'capture_rate': round(rec, 4),
             'reliable':         n_test >= MIN_RELIABLE_SAMPLES,
         }
         if not entry['reliable']:
@@ -192,6 +192,9 @@ def compute_reweight_mix(per_vector: dict) -> dict:
         'NFC_RELAY_GHOST_TAP':         'nfc_relay',
         'PROMPT_INJECTION_DELIVERY':   'prompt_injection',
     }
+    # Include every Threat Intelligence vector emitted by full-spectrum runs.
+    from fraud_sim.scenarios.presets import THREAT_VECTOR_TO_AGENT
+    type_to_agent.update(THREAT_VECTOR_TO_AGENT)
 
     agent_miss = defaultdict(lambda: {'total': 0, 'fn': 0})
     for ftype, stats in per_vector.items():
@@ -206,16 +209,54 @@ def compute_reweight_mix(per_vector: dict) -> dict:
         miss_rate = stats['fn'] / stats['total'] if stats['total'] > 0 else 0.5
         raw[agent] = max(miss_rate ** 2, 0.0004)  # floor = 0.02^2
 
-    # Apply per-vector cap
-    capped = {k: min(v, MAX_VECTOR_WEIGHT) for k, v in raw.items()}
+    # Preserve coverage for agents absent from this holdout (for example, a
+    # small smoke-test dataset with only three observed fraud types).
+    all_agents = sorted(set(type_to_agent.values()))
+    for agent in all_agents:
+        raw.setdefault(agent, 0.0004)
 
-    # Normalise to sum to 1
-    total = sum(capped.values())
-    if total > 0:
-        weights = {k: round(v / total, 4) for k, v in capped.items()}
-    else:
-        n = len(capped) or 1
-        weights = {k: round(1.0 / n, 4) for k in capped}
+    # Normalize first, then enforce the cap while redistributing any excess.  The
+    # old order (cap raw values, then normalize) could produce a final weight above
+    # 30% whenever one vector dominated the tiny raw total.
+    if not raw:
+        # A model may have no mapped fraud vectors (for example, a very small
+        # smoke-test holdout).  Returning an empty mix silently generated an
+        # all-legitimate adversarial dataset and poisoned the next iteration.
+        agents = all_agents
+        fallback = {agent: round(1.0 / len(agents), 4) for agent in agents}
+        largest = agents[-1]
+        fallback[largest] = round(fallback[largest] + (1.0 - sum(fallback.values())), 4)
+        return fallback
+    # A cap below 1/N is mathematically infeasible; use the smallest feasible
+    # cap in that edge case while retaining the configured cap for real runs.
+    cap = MAX_VECTOR_WEIGHT
+    weights = {k: v / sum(raw.values()) for k, v in raw.items()}
+    for _ in range(len(weights) + 1):
+        over = {k: v - cap for k, v in weights.items() if v > cap}
+        if not over:
+            break
+        excess = sum(over.values())
+        for k in over:
+            weights[k] = cap
+        under = [k for k, v in weights.items() if v < cap]
+        if not under:
+            break
+        under_total = sum(weights[k] for k in under)
+        for k in under:
+            weights[k] += excess * (weights[k] / under_total if under_total else 1 / len(under))
+    total = sum(weights.values()) or 1.0
+    weights = {k: round(v / total, 4) for k, v in weights.items()}
+    # Keep the serialized mix a true probability distribution despite decimal
+    # rounding (ScenarioRunner multiplies these values directly).
+    if weights:
+        delta = round(1.0 - sum(weights.values()), 4)
+        if delta > 0:
+            target = min(weights, key=weights.get)
+            room = round(cap - weights[target], 4)
+            weights[target] = round(weights[target] + min(delta, max(room, 0.0)), 4)
+        elif delta < 0:
+            target = max(weights, key=weights.get)
+            weights[target] = round(weights[target] + delta, 4)
 
     return weights
 
@@ -225,19 +266,18 @@ def compute_reweight_mix(per_vector: dict) -> dict:
 def print_vector_report(per_vector: dict, label: str = ""):
     if label:
         print(f"\n  Per-vector breakdown [{label}]:")
-    print(f"  {'Fraud Type':<32} {'N(holdout)':>10} {'Recall':>8} {'~Prec':>7}  Note")
-    print(f"  {'-'*78}")
+    print(f"  {'Fraud Type':<32} {'N(holdout)':>10} {'Capture':>8}  Note")
+    print(f"  {'-'*70}")
     for ftype, stats in sorted(per_vector.items(), key=lambda x: x[1]['recall']):
         n = stats['n_test_holdout']
         rec = f"{stats['recall']*100:5.1f}%"
-        prec = f"{stats['approx_precision']*100:5.1f}%"
         if not stats['reliable'] and stats['recall'] >= 0.95:
             note = f"*** UNRELIABLE HIGH RECALL (N={n}) ***"
         elif not stats['reliable']:
             note = f"LOW-N ({n}) — interpret with caution"
         else:
             note = "OK"
-        print(f"  {ftype:<32} {n:>10}  {rec}  {prec}  {note}")
+        print(f"  {ftype:<32} {n:>10}  {rec}  {note}")
 
 
 # ---- Main closed-loop orchestrator -------------------------------------------
@@ -247,6 +287,11 @@ def run_closed_loop(data_path: Path, n_iterations: int = 3,
     """
     Execute the full methodologically sound closed-loop.
     """
+    data_path = Path(data_path)
+    if not data_path.exists():
+        raise FileNotFoundError(
+            f"Closed-loop dataset not found: {data_path}. Generate a dataset first."
+        )
     from fraud_sim.scenarios.runner import ScenarioRunner
     from fraud_sim.output.formatter import export_to_csv
     import fraud_sim.config as config
@@ -256,22 +301,27 @@ def run_closed_loop(data_path: Path, n_iterations: int = 3,
     holdout_path = PROJECT_ROOT / "output_frozen_holdout.csv"
     train_path   = PROJECT_ROOT / "output_train_split.csv"
 
-    # Carve holdout once
-    if not holdout_path.exists():
-        print("\n[Setup] Carving frozen holdout (15% of original data)...")
-        n_train, n_holdout = carve_frozen_holdout(data_path, holdout_path, train_path)
-        print(f"  Train split : {n_train:,}")
-        print(f"  Holdout     : {n_holdout:,}  (FROZEN for all iterations)")
-    else:
-        n_holdout = len(pd.read_csv(holdout_path))
-        n_train   = len(pd.read_csv(train_path))
-        print(f"\n[Setup] Re-using existing holdout ({n_holdout:,} rows, {n_train:,} train)")
+    # Re-carve at the start of each run so a newly selected dashboard dataset
+    # cannot accidentally reuse a holdout from a different source.  The files
+    # are then immutable for every iteration in this run.
+    print("\n[Setup] Carving frozen holdout (15% of original data)...")
+    n_train, n_holdout = carve_frozen_holdout(data_path, holdout_path, train_path)
+    print(f"  Train split : {n_train:,}")
+    print(f"  Holdout     : {n_holdout:,}  (FROZEN for all iterations)")
 
     print("\n  NOTE: All overall metrics are evaluated on the SAME frozen holdout")
     print("  so PR-AUC / F1 values are directly comparable across iterations.\n")
 
+    # The loop is also safe to launch from a clean checkout.  Train a baseline
+    # on the non-holdout split before attempting the first evaluation.
+    if not MODEL_PATH.exists():
+        from fraud_detection.train import train as train_model
+        print("\n[Setup] No saved model found; training baseline on train split...")
+        train_model(data_path=train_path, save_model=True)
+
     iteration_results = []
-    current_train_path = train_path
+    base_train_df = pd.read_csv(train_path, low_memory=False)
+    adversarial_pool = pd.DataFrame()
 
     for iteration in range(1, n_iterations + 1):
         print(f"\n{'='*62}")
@@ -313,15 +363,33 @@ def run_closed_loop(data_path: Path, n_iterations: int = 3,
 
         # Step 4: Combine TRAIN SPLIT + adversarial (holdout stays untouched)
         print(f"\n[Step 4] Combining train split + adversarial data, retraining FROM SCRATCH...")
-        df_train = pd.read_csv(current_train_path, low_memory=False)
         df_adv   = pd.read_csv(adv_path, low_memory=False)
-        df_combined = pd.concat([df_train, df_adv], ignore_index=True)
+        adversarial_pool = pd.concat([adversarial_pool, df_adv], ignore_index=True)
+        # Keep a fixed, bounded adversarial reservoir. Unbounded accumulation
+        # made later iterations memorize generated rows and drift away from the
+        # original population represented by the frozen holdout.
+        max_adv_rows = max(1, int(len(base_train_df) * MAX_ADVERSARIAL_TRAIN_FRACTION))
+        if len(adversarial_pool) > max_adv_rows:
+            adversarial_pool = adversarial_pool.sample(
+                n=max_adv_rows, random_state=42 + iteration
+            ).reset_index(drop=True)
+        df_combined = pd.concat([base_train_df, adversarial_pool], ignore_index=True)
         combined_path = PROJECT_ROOT / f"output_combined_iter_{iteration}.csv"
         df_combined.to_csv(combined_path, index=False)
         print(f"  Training set: {len(df_combined):,} rows "
               f"({df_combined['is_fraud'].sum():,} fraud)")
 
         from fraud_detection.train import train as train_model
+        # Keep a recoverable checkpoint. A candidate that harms the frozen
+        # comparator must not become the deployed model merely because training
+        # completed successfully.
+        model_backup = MODEL_DIR / "fraud_model.closed_loop_backup.pkl"
+        tx_model_path = MODEL_DIR / "transaction_model.pkl"
+        tx_model_backup = MODEL_DIR / "transaction_model.closed_loop_backup.pkl"
+        if MODEL_PATH.exists():
+            shutil.copy2(MODEL_PATH, model_backup)
+        if tx_model_path.exists():
+            shutil.copy2(tx_model_path, tx_model_backup)
         train_results = train_model(data_path=combined_path, save_model=True)
 
         # Step 5: Re-evaluate on the SAME frozen holdout
@@ -333,16 +401,45 @@ def run_closed_loop(data_path: Path, n_iterations: int = 3,
               f"Recall: {overall_after['recall']:.4f}  "
               f"FPR: {overall_after['fpr']:.4f}")
 
+        # Precision is a hard safety constraint for this dashboard. Reject a
+        # regression and continue feedback from the last accepted training set.
+        candidate_overall_after = overall_after
+        candidate_per_vector_after = per_vector_after
+        candidate_train_f1 = float(train_results.get('train_f1', train_results.get('f1', 0.0)))
+        candidate_cv_f1 = train_results.get('cv_f1_mean')
+        cv_gap = (candidate_train_f1 - float(candidate_cv_f1)
+                  if candidate_cv_f1 is not None else 0.0)
+        overfit_ok = cv_gap <= OVERFIT_WARN_THRESHOLD
+        accepted = (
+            overall_after['precision'] + 1e-9 >= overall_before['precision']
+            and (overall_after['pr_auc'] + 1e-9 >= overall_before['pr_auc']
+                 or overall_after['recall'] + 1e-9 >= overall_before['recall'])
+            and overfit_ok
+        )
+        if not accepted and model_backup.exists():
+            shutil.copy2(model_backup, MODEL_PATH)
+            if tx_model_backup.exists():
+                shutil.copy2(tx_model_backup, tx_model_path)
+            elif tx_model_path.exists():
+                # Older checkouts may not have had the explicit transaction alias;
+                # keep it consistent with the restored legacy artifact.
+                shutil.copy2(MODEL_PATH, tx_model_path)
+            overall_after, per_vector_after = evaluate_on_holdout(holdout_path)
+            reason = "overfit gap" if not overfit_ok else "safety/quality"
+            print(f"  Candidate rejected ({reason}); retained previous model "
+                  f"({overall_after['precision']:.4f})")
         # Overfitting check
         train_f1 = train_results.get('train_f1', train_results.get('f1', 0))
         holdout_f1 = overall_after['f1']
         overfit_gap = float(train_f1 - holdout_f1)
-        if overfit_gap > OVERFIT_WARN_THRESHOLD:
+        if overfit_gap > OVERFIT_WARN_THRESHOLD or cv_gap > OVERFIT_WARN_THRESHOLD:
             print(f"  *** OVERFIT WARNING: train_F1={train_f1:.4f}  "
-                  f"holdout_F1={holdout_f1:.4f}  gap={overfit_gap:.4f} ***")
+                  f"holdout_F1={holdout_f1:.4f}  gap={overfit_gap:.4f} "
+                  f"CV-gap={cv_gap:.4f} ***")
         else:
             print(f"  Overfit check OK: train_F1={train_f1:.4f}  "
-                  f"holdout_F1={holdout_f1:.4f}  gap={overfit_gap:.4f}")
+                  f"holdout_F1={holdout_f1:.4f}  gap={overfit_gap:.4f} "
+                  f"CV-gap={cv_gap:.4f}")
 
         print_vector_report(per_vector_after, label="after retraining")
 
@@ -353,7 +450,11 @@ def run_closed_loop(data_path: Path, n_iterations: int = 3,
             'n_adversarial_fraud':n_adv_fraud,
             'fraud_mix':          new_mix,
             'holdout_metrics':    overall_after,
+            'candidate_holdout_metrics': candidate_overall_after,
+            'candidate_per_vector_after': candidate_per_vector_after,
+            'accepted':            accepted,
             'overfit_gap':        round(overfit_gap, 4),
+            'cv_overfit_gap':     round(cv_gap, 4),
             'per_vector_before':  per_vector_before,
             'per_vector_after':   per_vector_after,
             'train_metrics_ref':  {
@@ -362,7 +463,6 @@ def run_closed_loop(data_path: Path, n_iterations: int = 3,
             },
         }
         iteration_results.append(iter_record)
-        current_train_path = combined_path
 
     # Final summary table
     print(f"\n{'='*62}")

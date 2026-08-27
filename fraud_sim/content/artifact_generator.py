@@ -26,7 +26,7 @@ from typing import Dict, Any, List, Optional
 from faker import Faker
 
 _fake = Faker()
-_fake.seed_instance(42)
+# _fake.seed_instance(42)
 
 # ---------------------------------------------------------------------------
 # Tier-0: Pre-built realistic artifact corpus (primary source)

@@ -180,7 +180,8 @@ class BehavioralDetector:
 
         # Calibrate threshold on train split
         p_tr, r_tr, th_tr = precision_recall_curve(labels_tr, scores_tr)
-        f1s_tr = 2 * p_tr * r_tr / (p_tr + r_tr + 1e-8)
+        f1s_tr = (2 * p_tr[:-1] * r_tr[:-1] /
+                   (p_tr[:-1] + r_tr[:-1] + 1e-8)) if len(th_tr) else np.array([0.0])
         best_idx = np.argmax(f1s_tr)
         self.threshold = float(th_tr[best_idx]) if len(th_tr) > best_idx else 0.5
 

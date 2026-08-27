@@ -1,6 +1,7 @@
 from typing import Dict, List
 import datetime
 import random
+from fraud_sim.scenarios.presets import random_full_spectrum_mix, THREAT_VECTOR_TO_AGENT
 from fraud_sim.generators.legitimate import LegitimateGenerator
 from fraud_sim.core.merchant import generate_merchant_pool
 from fraud_sim.agents.synthetic_identity import SyntheticIdentityAgent
@@ -58,21 +59,38 @@ class ScenarioRunner:
         for _ in range(self.base_txn_volume):
             transactions.append(self.legit_gen.generate_transaction(self.start_date, self.end_date))
             
+        # Full-spectrum deliberately samples the Threat Intelligence catalog at
+        # execution time, after the caller has set the global seed.
+        fraud_mix = (random_full_spectrum_mix()
+                     if self.name == "full_spectrum" else self.fraud_mix)
+
         # 2. Generate fraud campaigns based on mix
         target_fraud_txns = int(self.base_txn_volume * self.fraud_rate)
         print(f"Targeting ~{target_fraud_txns} fraudulent transactions based on mix...")
         
-        for agent_name, mix_pct in self.fraud_mix.items():
+        for vector_or_agent, mix_pct in fraud_mix.items():
+            agent_name = THREAT_VECTOR_TO_AGENT.get(vector_or_agent, vector_or_agent)
             if agent_name not in self.agent_registry:
                 continue
                 
             agent_class = self.agent_registry[agent_name]
-            target_agent_txns = int(target_fraud_txns * mix_pct)
+            # Guarantee every selected vector is represented, even in small
+            # smoke-test datasets where integer allocation would otherwise round
+            # most vector targets down to zero.
+            target_agent_txns = max(1, int(target_fraud_txns * mix_pct)) if target_fraud_txns else 0
             
             agent_txns_generated = 0
             while agent_txns_generated < target_agent_txns:
                 agent = agent_class(self.merchants, self.legit_gen.identities)
                 campaign_txns = agent.generate_campaign(self.start_date, self.end_date)
+                if vector_or_agent in THREAT_VECTOR_TO_AGENT:
+                    for txn in campaign_txns:
+                        if txn.is_fraud:
+                            original_type = txn.fraud_type
+                            txn.fraud_type = vector_or_agent
+                            txn.metadata = dict(txn.metadata or {})
+                            txn.metadata["generator_agent"] = agent_name
+                            txn.metadata["generator_vector_type"] = original_type
                 transactions.extend(campaign_txns)
                 agent_txns_generated += len(campaign_txns)
                 

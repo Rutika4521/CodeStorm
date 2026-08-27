@@ -52,6 +52,9 @@ def _resolve_data_path() -> Path:
 
     """Return the most recently generated dataset, falling back to the real-world default."""
 
+    active = st.session_state.get("active_data_path")
+    if active and Path(active).exists():
+        return Path(active)
     if _LAST_DATASET_FILE.exists():
 
         p = Path(_LAST_DATASET_FILE.read_text(encoding="utf-8").strip())
@@ -110,6 +113,10 @@ st.markdown("""
 
     }
 
+    .stApp, .stApp p, .stApp span, .stApp label {
+        color: #1A202C;
+    }
+
 
 
 
@@ -144,6 +151,17 @@ st.markdown("""
 
         color: #922B21 !important; /* Elegant Dark Red for Headers */
 
+    }
+
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] h4 {
+        color: #FDF5E6 !important;
+    }
+
+    section[data-testid="stSidebar"] [data-testid="stAlert"] * {
+        color: #1A202C !important;
     }
 
     button[data-baseweb="tab"] p {
@@ -830,11 +848,13 @@ elif tab_choice == "⚔️ Attack Simulator":
 
         scenario_name = st.selectbox("Preset Scenario", [
 
-            "real_world", "rtp_stress_test", "genai_emergence", "custom"
+            "full_spectrum", "real_world", "rtp_stress_test", "genai_emergence", "custom"
 
         ], format_func=lambda x: {
 
-            "real_world":      "🌍 Real-World Mix (15 GenAI vectors)",
+            "full_spectrum":   "🎯 Full Spectrum (Random 20–40 of 40 Vectors)",
+
+            "real_world":      "🌍 Real-World Mix (10 vectors)",
 
             "rtp_stress_test": "⚡ RTP Stress Test (AI APP Scams)",
 
@@ -876,7 +896,10 @@ elif tab_choice == "⚔️ Attack Simulator":
 
 
 
-            # Show GenAI vector mix
+            # Show GenAI vector mix (full-spectrum is randomized at run time).
+            if scenario_name == "full_spectrum":
+                st.info("All 40 Threat Intelligence vectors are available; each run "
+                        "samples a seeded random subset of 20–40 vectors.")
 
             st.markdown("**GenAI Attack Vector Mix:**")
 
@@ -892,7 +915,10 @@ elif tab_choice == "⚔️ Attack Simulator":
 
 
 
-        seed = st.number_input("Random Seed", value=42, min_value=0)
+        import hashlib
+        import time
+        _default_seed = int(hashlib.md5(str(time.time()).encode()).hexdigest()[:8], 16) % 100000
+        seed = st.number_input("Random Seed", value=_default_seed, min_value=0, help="Change seed for different data. Leave auto-generated for unique runs.")
 
         run_sim = st.button("🚀 Run Simulation", type="primary", use_container_width=True)
 
@@ -964,6 +990,7 @@ elif tab_choice == "⚔️ Attack Simulator":
 
             SCENARIO_FILENAMES = {
 
+                "full_spectrum":   "output_full_spectrum.csv",
                 "real_world":      "output_real_world.csv",
 
                 "rtp_stress_test": "output_rtp_stress_test.csv",
@@ -999,6 +1026,9 @@ elif tab_choice == "⚔️ Attack Simulator":
                 "Go to **🛡️ Defense Engine** and click **Train Ensemble** to train on this data."
 
             )
+            # DATA_PATH is resolved at script startup; rerun so every downstream
+            # tab uses the newly generated dataset immediately.
+            st.rerun()
 
 
 
@@ -1457,11 +1487,8 @@ elif tab_choice == "\U0001f6e1\ufe0f Defense Engine":
         # Train button
         # Prefer combined dataset (real_world + genai_emergence mixed)
         _combined_path = PROJECT_ROOT / "output_combined.csv"
-        _train_data_path = _combined_path if _combined_path.exists() else DATA_PATH
-        _dataset_label = (
-            "output_combined.csv (multi-scenario)"
-            if _combined_path.exists() else str(DATA_PATH.name)
-        )
+        _train_data_path = DATA_PATH  # Always train on latest simulation
+        _dataset_label = str(DATA_PATH.name)
         st.caption(f"Training on: **{_dataset_label}**")
 
         if st.button("\U0001f3af Train Ensemble (All 4 Detectors)", type="primary",
@@ -1579,7 +1606,7 @@ elif tab_choice == "\U0001f6e1\ufe0f Defense Engine":
 
             fpr_val = results.get("fpr", 0)
             prec_val = results.get("precision", 0)
-            fpr_color = "#2ecc71" if fpr_val < 0.005 else ("#f39c12" if fpr_val < 0.02 else "#e74c3c")
+            fpr_color = "#1E8449" if fpr_val < 0.005 else ("#B9770E" if fpr_val < 0.02 else "#e74c3c")
             fpr_label = "\U0001f7e2 EXCELLENT" if fpr_val < 0.005 else ("\U0001f7e1 GOOD" if fpr_val < 0.02 else "\U0001f534 HIGH")
 
             fpr_banner = (
@@ -1697,7 +1724,9 @@ elif tab_choice == "\U0001f6e1\ufe0f Defense Engine":
                     import shap
                     import joblib as _jl
                     _bundle = _jl.load(txn_model_path)
-                    _xgb_model = _bundle.get("model") if isinstance(_bundle, dict) else _bundle
+                    # Training saves {'pipeline': ..., 'threshold': ...}; the old
+                    # lookup for 'model' made this panel silently disappear.
+                    _xgb_model = _bundle.get("pipeline") if isinstance(_bundle, dict) else _bundle
 
                     if _xgb_model is not None and DATA_PATH.exists():
                         with st.spinner("Computing SHAP values on test sample..."):
@@ -2006,15 +2035,21 @@ elif tab_choice == "🔄 Closed-Loop":
 
         base_volume = st.slider("Base volume per iteration", 10000, 100000, 30000, 5000)
 
+        loop_dataset = Path(st.session_state.get('active_data_path', str(DATA_PATH)))
+        if not loop_dataset.exists():
+            st.warning("Generate a dataset in Attack Simulator before starting the loop.")
 
 
-        if st.button("🔄 Run Adversarial Loop", type="primary", use_container_width=True):
+
+        if st.button("🔄 Run Adversarial Loop", type="primary", use_container_width=True,
+                     disabled=not loop_dataset.exists()):
 
             with st.spinner(f"Running {n_iterations} closed-loop iterations... This may take a few minutes."):
 
                 from fraud_detection.closed_loop import run_closed_loop
 
-                loop_results = run_closed_loop(DATA_PATH, n_iterations=n_iterations, base_volume=base_volume)
+                loop_data_path = Path(st.session_state.get('active_data_path', str(DATA_PATH)))
+                loop_results = run_closed_loop(loop_data_path, n_iterations=n_iterations, base_volume=base_volume)
 
                 st.session_state['loop_results'] = loop_results
 
@@ -2148,6 +2183,8 @@ elif tab_choice == "🔄 Closed-Loop":
 
                     'FPR':         round(get_m(r, 'fpr'), 4),
 
+                    'Accepted':    'Yes' if r.get('accepted', True) else 'No (rolled back)',
+
                     'Overfit Gap': round(og, 4) if og is not None else 'N/A',
 
                     'Train Size':  r.get('dataset_size', '?'),
@@ -2190,7 +2227,10 @@ elif tab_choice == "🔄 Closed-Loop":
 
                         rec = stats.get('recall', 0)
 
-                        prec = stats.get('approx_precision', 0)
+                        # A fraud-type slice contains only positives, so precision
+                        # is not identifiable there. Show the measurable capture
+                        # rate instead of the old misleading '~Precision' label.
+                        prec = stats.get('recall', 0)
 
                         reliable = stats.get('reliable', True)
 
@@ -2214,7 +2254,7 @@ elif tab_choice == "🔄 Closed-Loop":
 
                             'Recall':      f"{rec*100:.1f}%",
 
-                            '~Precision':  f"{prec*100:.1f}%",
+                            'Capture Rate': f"{prec*100:.1f}%",
 
                             'Note':        note,
 

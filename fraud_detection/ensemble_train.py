@@ -139,9 +139,11 @@ def evaluate_ensemble(train_df: pd.DataFrame, test_df: pd.DataFrame) -> dict:
                 "false_negatives": 0, "true_positives": 0, "fpr": 0.0}
 
     p, r, thresholds = precision_recall_curve(labels, scores)
-    f1s = 2 * p * r / (p + r + 1e-8)
+    # The PR curve has one endpoint more than its threshold array.
+    f1s = (2 * p[:-1] * r[:-1] /
+           (p[:-1] + r[:-1] + 1e-8)) if len(thresholds) else np.array([0.0])
     best_idx = np.argmax(f1s)
-    best_threshold = float(thresholds[best_idx]) if len(thresholds) > best_idx else 0.45
+    best_threshold = float(thresholds[best_idx]) if len(thresholds) else 0.45
 
     from sklearn.metrics import confusion_matrix
     preds = (scores >= best_threshold).astype(int)
@@ -255,4 +257,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
