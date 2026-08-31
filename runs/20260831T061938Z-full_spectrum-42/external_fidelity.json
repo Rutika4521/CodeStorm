@@ -1,0 +1,743 @@
+{
+  "available_dimensions": [
+    "amount_overall",
+    "customer_interarrival_seconds",
+    "customer_transaction_frequency",
+    "fraud_rate",
+    "hour_of_day",
+    "merchant_concentration",
+    "receiver_account_reuse_frequency"
+  ],
+  "claim": "limited external benchmarks, not out-of-network production certification",
+  "comparison_cohort": {
+    "description": "all simulated card transactions versus ULB card transactions",
+    "included_simulated_rails": [
+      "CARD_CNP",
+      "CARD_CP",
+      "CARD_PRESENT"
+    ],
+    "purpose": "card amount/time sanity check and production base-rate context",
+    "simulated_card_rows": 87525
+  },
+  "comparison_type": "multi_reference_external_fidelity",
+  "distance_gates": {
+    "amount_overall": {
+      "checks": {
+        "jensen_shannon_divergence": true,
+        "ks_statistic": true,
+        "normalized_wasserstein_distance": true
+      },
+      "limits": {
+        "jensen_shannon_divergence": 0.2,
+        "ks_statistic": 0.35,
+        "normalized_wasserstein_distance": 0.75
+      },
+      "passed": true
+    },
+    "fraud_rate": {
+      "checks": {
+        "jensen_shannon_divergence": true,
+        "ks_statistic": true,
+        "normalized_wasserstein_distance": true
+      },
+      "limits": {
+        "jensen_shannon_divergence": 0.06,
+        "ks_statistic": 0.06,
+        "normalized_wasserstein_distance": 0.06
+      },
+      "passed": true
+    },
+    "hour_of_day": {
+      "checks": {
+        "jensen_shannon_divergence": true,
+        "ks_statistic": true,
+        "normalized_wasserstein_distance": true
+      },
+      "limits": {
+        "jensen_shannon_divergence": 0.1,
+        "ks_statistic": 0.25,
+        "normalized_wasserstein_distance": 0.5
+      },
+      "passed": true
+    }
+  },
+  "distances": [
+    {
+      "available": true,
+      "dimension": "amount_overall",
+      "jensen_shannon_divergence": 0.0683060641,
+      "js_histogram_smoothing_sigma": 0.0,
+      "ks_pvalue": 0.0,
+      "ks_statistic": 0.1702538485,
+      "normalized_wasserstein_distance": 0.1866967195,
+      "reason": "",
+      "reference_n": 284807,
+      "simulated_n": 87525,
+      "wasserstein_distance": 0.4614680506,
+      "wasserstein_reference_scale": 2.471752326
+    },
+    {
+      "available": true,
+      "dimension": "hour_of_day",
+      "jensen_shannon_divergence": 0.0093396697,
+      "js_histogram_smoothing_sigma": 0.0,
+      "ks_pvalue": 1.301028617e-206,
+      "ks_statistic": 0.0595195,
+      "normalized_wasserstein_distance": 0.0740529654,
+      "reason": "",
+      "reference_n": 284807,
+      "simulated_n": 87525,
+      "wasserstein_distance": 0.6664766883,
+      "wasserstein_reference_scale": 9.0
+    },
+    {
+      "available": false,
+      "dimension": "weekday",
+      "jensen_shannon_divergence": null,
+      "js_histogram_smoothing_sigma": 0.0,
+      "ks_pvalue": null,
+      "ks_statistic": null,
+      "normalized_wasserstein_distance": null,
+      "reason": "ULB provides elapsed seconds over two days; calendar weekday is unavailable",
+      "reference_n": 284807,
+      "simulated_n": 87525,
+      "wasserstein_distance": null,
+      "wasserstein_reference_scale": null
+    },
+    {
+      "available": false,
+      "dimension": "customer_transaction_frequency",
+      "jensen_shannon_divergence": null,
+      "js_histogram_smoothing_sigma": null,
+      "ks_pvalue": null,
+      "ks_statistic": null,
+      "normalized_wasserstein_distance": null,
+      "reason": "missing or insufficient field in one dataset",
+      "reference_n": 0,
+      "simulated_n": 7719,
+      "wasserstein_distance": null,
+      "wasserstein_reference_scale": null
+    },
+    {
+      "available": false,
+      "dimension": "merchant_concentration",
+      "jensen_shannon_divergence": null,
+      "js_histogram_smoothing_sigma": null,
+      "ks_pvalue": null,
+      "ks_statistic": null,
+      "normalized_wasserstein_distance": null,
+      "reason": "missing or insufficient field in one dataset",
+      "reference_n": 0,
+      "simulated_n": 2574,
+      "wasserstein_distance": null,
+      "wasserstein_reference_scale": null
+    },
+    {
+      "available": true,
+      "dimension": "fraud_rate",
+      "jensen_shannon_divergence": 0.0251440706,
+      "js_histogram_smoothing_sigma": 0.0,
+      "ks_pvalue": 3.989864382e-189,
+      "ks_statistic": 0.0569414661,
+      "normalized_wasserstein_distance": 0.0569414661,
+      "reason": "",
+      "reference_n": 284807,
+      "simulated_n": 87525,
+      "wasserstein_distance": 0.0569414661,
+      "wasserstein_reference_scale": 1.0
+    },
+    {
+      "available": false,
+      "dimension": "campaign_duration_seconds",
+      "jensen_shannon_divergence": null,
+      "js_histogram_smoothing_sigma": null,
+      "ks_pvalue": null,
+      "ks_statistic": null,
+      "normalized_wasserstein_distance": null,
+      "reason": "missing or insufficient field in one dataset",
+      "reference_n": 0,
+      "simulated_n": 457,
+      "wasserstein_distance": null,
+      "wasserstein_reference_scale": null
+    },
+    {
+      "available": false,
+      "dimension": "customer_interarrival_seconds",
+      "jensen_shannon_divergence": null,
+      "js_histogram_smoothing_sigma": null,
+      "ks_pvalue": null,
+      "ks_statistic": null,
+      "normalized_wasserstein_distance": null,
+      "reason": "missing or insufficient field in one dataset",
+      "reference_n": 0,
+      "simulated_n": 79806,
+      "wasserstein_distance": null,
+      "wasserstein_reference_scale": null
+    },
+    {
+      "available": false,
+      "dimension": "decline_or_reversal_rate",
+      "jensen_shannon_divergence": null,
+      "js_histogram_smoothing_sigma": null,
+      "ks_pvalue": null,
+      "ks_statistic": null,
+      "normalized_wasserstein_distance": null,
+      "reason": "missing or insufficient field in one dataset",
+      "reference_n": 0,
+      "simulated_n": 87525,
+      "wasserstein_distance": null,
+      "wasserstein_reference_scale": null
+    },
+    {
+      "available": false,
+      "dimension": "account_reuse_frequency",
+      "jensen_shannon_divergence": null,
+      "js_histogram_smoothing_sigma": null,
+      "ks_pvalue": null,
+      "ks_statistic": null,
+      "normalized_wasserstein_distance": null,
+      "reason": "missing or insufficient field in one dataset",
+      "reference_n": 0,
+      "simulated_n": 14355,
+      "wasserstein_distance": null,
+      "wasserstein_reference_scale": null
+    },
+    {
+      "available": false,
+      "dimension": "receiver_account_reuse_frequency",
+      "jensen_shannon_divergence": null,
+      "js_histogram_smoothing_sigma": null,
+      "ks_pvalue": null,
+      "ks_statistic": null,
+      "normalized_wasserstein_distance": null,
+      "reason": "missing or insufficient field in one dataset",
+      "reference_n": 0,
+      "simulated_n": 2574,
+      "wasserstein_distance": null,
+      "wasserstein_reference_scale": null
+    },
+    {
+      "available": false,
+      "dimension": "device_reuse_frequency",
+      "jensen_shannon_divergence": null,
+      "js_histogram_smoothing_sigma": null,
+      "ks_pvalue": null,
+      "ks_statistic": null,
+      "normalized_wasserstein_distance": null,
+      "reason": "missing or insufficient field in one dataset",
+      "reference_n": 0,
+      "simulated_n": 7440,
+      "wasserstein_distance": null,
+      "wasserstein_reference_scale": null
+    },
+    {
+      "available": false,
+      "dimension": "amount_by_rail",
+      "jensen_shannon_divergence": null,
+      "js_histogram_smoothing_sigma": null,
+      "ks_pvalue": null,
+      "ks_statistic": null,
+      "normalized_wasserstein_distance": null,
+      "reason": "missing or insufficient field in one dataset",
+      "reference_n": 0,
+      "simulated_n": 0,
+      "wasserstein_distance": null,
+      "wasserstein_reference_scale": null
+    }
+  ],
+  "passed": true,
+  "reference": {
+    "bundled_path": "fraud_sim/reference_data/openml_creditcard_1597.parquet",
+    "bundled_sha256": "7a0e72534a3db30837fa5d2f78e524a01acc87d558fe625956e73a54111b958f",
+    "collection": "284,807 real credit-card transactions over two days in September 2013",
+    "creators": [
+      "Andrea Dal Pozzolo",
+      "Olivier Caelen",
+      "Gianluca Bontempi"
+    ],
+    "download_url": "https://data.openml.org/datasets/0000/1597/dataset_1597.pq",
+    "fraud_rows": 492,
+    "label": "Public external reference \u2014 ULB/Worldline credit-card transactions",
+    "license_or_access_terms": "Public (as recorded by OpenML dataset 1597)",
+    "limitations": [
+      "Only elapsed time, amount and fraud label are externally comparable; PCA fields are excluded.",
+      "Payment rail, customer, merchant, device, status and campaign fields are unavailable.",
+      "The reference is historical European card traffic and is not a certification of every simulated rail.",
+      "The simulator intentionally uses a higher fraud rate for red-team stress testing."
+    ],
+    "openml_dataset_id": 1597,
+    "paper_url": "https://di.ulb.ac.be/map/adalpozz/pdf/FraudDetectionPaper_8.pdf",
+    "reference_type": "external_real_card_reference",
+    "rows": 284807,
+    "source_url": "https://www.openml.org/api/v1/json/data/1597"
+  },
+  "references": {
+    "banksim": {
+      "available_dimensions": [
+        "customer_transaction_frequency",
+        "merchant_concentration",
+        "customer_interarrival_seconds",
+        "receiver_account_reuse_frequency"
+      ],
+      "comparison_cohort": {
+        "description": "simulated legitimate traffic versus BankSim legitimate profile",
+        "purpose": "customer frequency, beneficiary reuse, merchant concentration and inter-arrival structure",
+        "reference_observation_days": 180,
+        "simulated_legitimate_rows": 149685,
+        "simulated_observation_days": 30.0
+      },
+      "distance_gates": {
+        "customer_interarrival_seconds": {
+          "checks": {
+            "jensen_shannon_divergence": true,
+            "ks_statistic": true,
+            "normalized_wasserstein_distance": true
+          },
+          "limits": {
+            "jensen_shannon_divergence": 0.3,
+            "ks_statistic": 0.5,
+            "normalized_wasserstein_distance": 2.0
+          },
+          "passed": true
+        },
+        "customer_transaction_frequency": {
+          "checks": {
+            "jensen_shannon_divergence": true,
+            "ks_statistic": true,
+            "normalized_wasserstein_distance": true
+          },
+          "limits": {
+            "jensen_shannon_divergence": 0.3,
+            "ks_statistic": 0.45,
+            "normalized_wasserstein_distance": 1.5
+          },
+          "passed": true
+        },
+        "merchant_concentration": {
+          "checks": {
+            "jensen_shannon_divergence": true,
+            "ks_statistic": true,
+            "normalized_wasserstein_distance": true
+          },
+          "limits": {
+            "jensen_shannon_divergence": 0.4,
+            "ks_statistic": 0.5,
+            "normalized_wasserstein_distance": 4.0
+          },
+          "passed": true
+        },
+        "receiver_account_reuse_frequency": {
+          "checks": {
+            "jensen_shannon_divergence": true,
+            "ks_statistic": true,
+            "normalized_wasserstein_distance": true
+          },
+          "limits": {
+            "jensen_shannon_divergence": 0.4,
+            "ks_statistic": 0.5,
+            "normalized_wasserstein_distance": 2.0
+          },
+          "passed": true
+        }
+      },
+      "distances": [
+        {
+          "available": true,
+          "comparison_transform": "identity",
+          "dimension": "customer_transaction_frequency",
+          "jensen_shannon_divergence": 0.16020386789320437,
+          "js_histogram_smoothing_sigma": 1.0,
+          "ks_pvalue": 6.26441228616172e-147,
+          "ks_statistic": 0.2654842624340255,
+          "normalized_wasserstein_distance": 0.4181181296945299,
+          "reason": "",
+          "reference_n": 4112,
+          "simulated_n": 5555,
+          "wasserstein_distance": 0.10452953242363247,
+          "wasserstein_reference_scale": 0.25
+        },
+        {
+          "available": true,
+          "comparison_transform": "identity",
+          "dimension": "merchant_concentration",
+          "jensen_shannon_divergence": 0.11336940750193332,
+          "js_histogram_smoothing_sigma": 0.0,
+          "ks_pvalue": 3.86183963677096e-36,
+          "ks_statistic": 0.28471528471528473,
+          "normalized_wasserstein_distance": 0.9141856405298824,
+          "reason": "",
+          "reference_n": 1001,
+          "simulated_n": 1001,
+          "wasserstein_distance": 0.024052032223356695,
+          "wasserstein_reference_scale": 0.02630979
+        },
+        {
+          "available": true,
+          "comparison_transform": "identity",
+          "dimension": "customer_interarrival_seconds",
+          "jensen_shannon_divergence": 0.2068394548475581,
+          "js_histogram_smoothing_sigma": 0.0,
+          "ks_pvalue": 0.0,
+          "ks_statistic": 0.4308712832317684,
+          "normalized_wasserstein_distance": 0.005198211720555905,
+          "reason": "",
+          "reference_n": 10001,
+          "simulated_n": 144130,
+          "wasserstein_distance": 53445.9336260676,
+          "wasserstein_reference_scale": 10281600.0
+        },
+        {
+          "available": true,
+          "comparison_transform": "log1p(events_per_day)",
+          "dimension": "receiver_account_reuse_frequency",
+          "jensen_shannon_divergence": 0.26730775834574316,
+          "js_histogram_smoothing_sigma": 1.0,
+          "ks_pvalue": 9.909301386655972e-05,
+          "ks_statistic": 0.44,
+          "normalized_wasserstein_distance": 0.540989077028153,
+          "reason": "",
+          "reference_n": 50,
+          "simulated_n": 50,
+          "wasserstein_distance": 1.0211711484717743,
+          "wasserstein_reference_scale": 1.8876003080901993
+        }
+      ],
+      "passed": true,
+      "profile_method": "Distances use deterministic empirical-quantile samples; raw BankSim rows and identifiers are not redistributed. Frequency rates are normalized by observation days; receiver reuse uses log1p; JS frequency histograms use declared sigma=1 smoothing to avoid 30-day versus 180-day bin-resolution artifacts. P-values are descriptive only.",
+      "reference": {
+        "bundled_profile_path": "fraud_sim/reference_data/banksim_profile.json",
+        "bundled_profile_sha256": "1f539677e10a300dbfad99d0dd4c8f8aa541e80bc35f13924ab7c2b78ca23a10",
+        "entities": {
+          "customers": 4112,
+          "merchants": 50
+        },
+        "fraud_rate": 0.012108105199254007,
+        "fraud_rows": 7200,
+        "label": "BankSim public synthetic bank-payment reference",
+        "legitimate_rows": 587443,
+        "limitations": [
+          "BankSim is synthetic data informed by aggregate bank-payment patterns, not raw production transactions.",
+          "The profile contains aggregate empirical quantiles only; no raw transaction or customer identifiers are bundled.",
+          "BankSim step values represent synthetic days, so hour-of-day and calendar weekday are unavailable.",
+          "BankSim does not expose device, account-status, campaign, or interoperable payment-rail fields."
+        ],
+        "observation_days": 180,
+        "reference_id": "banksim-v1-aggregate-profile",
+        "reference_type": "external_synthetic_structural_reference",
+        "rows": 594643,
+        "schema_version": 1,
+        "source": {
+          "created_from_raw_at_build_time": true,
+          "dataset_page_url": "https://www.kaggle.com/datasets/ealaxi/banksim1",
+          "license_or_access_terms": "Dataset-host access terms apply; raw CSV is not redistributed by this project",
+          "paper_url": "https://www.msc-les.org/proceedings/emss/2014/EMSS2014.pdf",
+          "temporary_analysis_copy_sha256": "ae8a3ec9d0f5bc3bcb5f579b6c32b04c43c53e3ceb5541156a7756c6a1187daa",
+          "temporary_analysis_copy_url": "https://github.com/niravdedhiya/Fraud-Detection-BankSim/raw/main/data/bs140513_032310.csv"
+        }
+      },
+      "unavailable_dimensions": []
+    },
+    "ulb": {
+      "available_dimensions": [
+        "amount_overall",
+        "hour_of_day",
+        "fraud_rate"
+      ],
+      "comparison_cohort": {
+        "description": "all simulated card transactions versus ULB card transactions",
+        "included_simulated_rails": [
+          "CARD_CNP",
+          "CARD_CP",
+          "CARD_PRESENT"
+        ],
+        "purpose": "card amount/time sanity check and production base-rate context",
+        "simulated_card_rows": 87525
+      },
+      "distance_gates": {
+        "amount_overall": {
+          "checks": {
+            "jensen_shannon_divergence": true,
+            "ks_statistic": true,
+            "normalized_wasserstein_distance": true
+          },
+          "limits": {
+            "jensen_shannon_divergence": 0.2,
+            "ks_statistic": 0.35,
+            "normalized_wasserstein_distance": 0.75
+          },
+          "passed": true
+        },
+        "fraud_rate": {
+          "checks": {
+            "jensen_shannon_divergence": true,
+            "ks_statistic": true,
+            "normalized_wasserstein_distance": true
+          },
+          "limits": {
+            "jensen_shannon_divergence": 0.06,
+            "ks_statistic": 0.06,
+            "normalized_wasserstein_distance": 0.06
+          },
+          "passed": true
+        },
+        "hour_of_day": {
+          "checks": {
+            "jensen_shannon_divergence": true,
+            "ks_statistic": true,
+            "normalized_wasserstein_distance": true
+          },
+          "limits": {
+            "jensen_shannon_divergence": 0.1,
+            "ks_statistic": 0.25,
+            "normalized_wasserstein_distance": 0.5
+          },
+          "passed": true
+        }
+      },
+      "distances": [
+        {
+          "available": true,
+          "dimension": "amount_overall",
+          "jensen_shannon_divergence": 0.0683060641,
+          "js_histogram_smoothing_sigma": 0.0,
+          "ks_pvalue": 0.0,
+          "ks_statistic": 0.1702538485,
+          "normalized_wasserstein_distance": 0.1866967195,
+          "reason": "",
+          "reference_n": 284807,
+          "simulated_n": 87525,
+          "wasserstein_distance": 0.4614680506,
+          "wasserstein_reference_scale": 2.471752326
+        },
+        {
+          "available": true,
+          "dimension": "hour_of_day",
+          "jensen_shannon_divergence": 0.0093396697,
+          "js_histogram_smoothing_sigma": 0.0,
+          "ks_pvalue": 1.301028617e-206,
+          "ks_statistic": 0.0595195,
+          "normalized_wasserstein_distance": 0.0740529654,
+          "reason": "",
+          "reference_n": 284807,
+          "simulated_n": 87525,
+          "wasserstein_distance": 0.6664766883,
+          "wasserstein_reference_scale": 9.0
+        },
+        {
+          "available": false,
+          "dimension": "weekday",
+          "jensen_shannon_divergence": null,
+          "js_histogram_smoothing_sigma": 0.0,
+          "ks_pvalue": null,
+          "ks_statistic": null,
+          "normalized_wasserstein_distance": null,
+          "reason": "ULB provides elapsed seconds over two days; calendar weekday is unavailable",
+          "reference_n": 284807,
+          "simulated_n": 87525,
+          "wasserstein_distance": null,
+          "wasserstein_reference_scale": null
+        },
+        {
+          "available": false,
+          "dimension": "customer_transaction_frequency",
+          "jensen_shannon_divergence": null,
+          "js_histogram_smoothing_sigma": null,
+          "ks_pvalue": null,
+          "ks_statistic": null,
+          "normalized_wasserstein_distance": null,
+          "reason": "missing or insufficient field in one dataset",
+          "reference_n": 0,
+          "simulated_n": 7719,
+          "wasserstein_distance": null,
+          "wasserstein_reference_scale": null
+        },
+        {
+          "available": false,
+          "dimension": "merchant_concentration",
+          "jensen_shannon_divergence": null,
+          "js_histogram_smoothing_sigma": null,
+          "ks_pvalue": null,
+          "ks_statistic": null,
+          "normalized_wasserstein_distance": null,
+          "reason": "missing or insufficient field in one dataset",
+          "reference_n": 0,
+          "simulated_n": 2574,
+          "wasserstein_distance": null,
+          "wasserstein_reference_scale": null
+        },
+        {
+          "available": true,
+          "dimension": "fraud_rate",
+          "jensen_shannon_divergence": 0.0251440706,
+          "js_histogram_smoothing_sigma": 0.0,
+          "ks_pvalue": 3.989864382e-189,
+          "ks_statistic": 0.0569414661,
+          "normalized_wasserstein_distance": 0.0569414661,
+          "reason": "",
+          "reference_n": 284807,
+          "simulated_n": 87525,
+          "wasserstein_distance": 0.0569414661,
+          "wasserstein_reference_scale": 1.0
+        },
+        {
+          "available": false,
+          "dimension": "campaign_duration_seconds",
+          "jensen_shannon_divergence": null,
+          "js_histogram_smoothing_sigma": null,
+          "ks_pvalue": null,
+          "ks_statistic": null,
+          "normalized_wasserstein_distance": null,
+          "reason": "missing or insufficient field in one dataset",
+          "reference_n": 0,
+          "simulated_n": 457,
+          "wasserstein_distance": null,
+          "wasserstein_reference_scale": null
+        },
+        {
+          "available": false,
+          "dimension": "customer_interarrival_seconds",
+          "jensen_shannon_divergence": null,
+          "js_histogram_smoothing_sigma": null,
+          "ks_pvalue": null,
+          "ks_statistic": null,
+          "normalized_wasserstein_distance": null,
+          "reason": "missing or insufficient field in one dataset",
+          "reference_n": 0,
+          "simulated_n": 79806,
+          "wasserstein_distance": null,
+          "wasserstein_reference_scale": null
+        },
+        {
+          "available": false,
+          "dimension": "decline_or_reversal_rate",
+          "jensen_shannon_divergence": null,
+          "js_histogram_smoothing_sigma": null,
+          "ks_pvalue": null,
+          "ks_statistic": null,
+          "normalized_wasserstein_distance": null,
+          "reason": "missing or insufficient field in one dataset",
+          "reference_n": 0,
+          "simulated_n": 87525,
+          "wasserstein_distance": null,
+          "wasserstein_reference_scale": null
+        },
+        {
+          "available": false,
+          "dimension": "account_reuse_frequency",
+          "jensen_shannon_divergence": null,
+          "js_histogram_smoothing_sigma": null,
+          "ks_pvalue": null,
+          "ks_statistic": null,
+          "normalized_wasserstein_distance": null,
+          "reason": "missing or insufficient field in one dataset",
+          "reference_n": 0,
+          "simulated_n": 14355,
+          "wasserstein_distance": null,
+          "wasserstein_reference_scale": null
+        },
+        {
+          "available": false,
+          "dimension": "receiver_account_reuse_frequency",
+          "jensen_shannon_divergence": null,
+          "js_histogram_smoothing_sigma": null,
+          "ks_pvalue": null,
+          "ks_statistic": null,
+          "normalized_wasserstein_distance": null,
+          "reason": "missing or insufficient field in one dataset",
+          "reference_n": 0,
+          "simulated_n": 2574,
+          "wasserstein_distance": null,
+          "wasserstein_reference_scale": null
+        },
+        {
+          "available": false,
+          "dimension": "device_reuse_frequency",
+          "jensen_shannon_divergence": null,
+          "js_histogram_smoothing_sigma": null,
+          "ks_pvalue": null,
+          "ks_statistic": null,
+          "normalized_wasserstein_distance": null,
+          "reason": "missing or insufficient field in one dataset",
+          "reference_n": 0,
+          "simulated_n": 7440,
+          "wasserstein_distance": null,
+          "wasserstein_reference_scale": null
+        },
+        {
+          "available": false,
+          "dimension": "amount_by_rail",
+          "jensen_shannon_divergence": null,
+          "js_histogram_smoothing_sigma": null,
+          "ks_pvalue": null,
+          "ks_statistic": null,
+          "normalized_wasserstein_distance": null,
+          "reason": "missing or insufficient field in one dataset",
+          "reference_n": 0,
+          "simulated_n": 0,
+          "wasserstein_distance": null,
+          "wasserstein_reference_scale": null
+        }
+      ],
+      "passed": true,
+      "reference": {
+        "bundled_path": "fraud_sim/reference_data/openml_creditcard_1597.parquet",
+        "bundled_sha256": "7a0e72534a3db30837fa5d2f78e524a01acc87d558fe625956e73a54111b958f",
+        "collection": "284,807 real credit-card transactions over two days in September 2013",
+        "creators": [
+          "Andrea Dal Pozzolo",
+          "Olivier Caelen",
+          "Gianluca Bontempi"
+        ],
+        "download_url": "https://data.openml.org/datasets/0000/1597/dataset_1597.pq",
+        "fraud_rows": 492,
+        "label": "Public external reference \u2014 ULB/Worldline credit-card transactions",
+        "license_or_access_terms": "Public (as recorded by OpenML dataset 1597)",
+        "limitations": [
+          "Only elapsed time, amount and fraud label are externally comparable; PCA fields are excluded.",
+          "Payment rail, customer, merchant, device, status and campaign fields are unavailable.",
+          "The reference is historical European card traffic and is not a certification of every simulated rail.",
+          "The simulator intentionally uses a higher fraud rate for red-team stress testing."
+        ],
+        "openml_dataset_id": 1597,
+        "paper_url": "https://di.ulb.ac.be/map/adalpozz/pdf/FraudDetectionPaper_8.pdf",
+        "reference_type": "external_real_card_reference",
+        "rows": 284807,
+        "source_url": "https://www.openml.org/api/v1/json/data/1597"
+      },
+      "unavailable_dimensions": [
+        "weekday",
+        "customer_transaction_frequency",
+        "merchant_concentration",
+        "campaign_duration_seconds",
+        "customer_interarrival_seconds",
+        "decline_or_reversal_rate",
+        "account_reuse_frequency",
+        "receiver_account_reuse_frequency",
+        "device_reuse_frequency",
+        "amount_by_rail"
+      ]
+    }
+  },
+  "schema_version": 2,
+  "simulated_rows": 167951,
+  "simulation_cohorts": {
+    "production_base_rate_context": "ULB fraud prevalence is reported separately from benchmark precision",
+    "production_like_legitimate_traffic": "is_fraud=false rows used for BankSim structural comparisons",
+    "red_team_stress_benchmark": "fraud is intentionally oversampled for detector stress testing"
+  },
+  "timestamp_parse_audit": {
+    "coverage": 1.0,
+    "minimum_required": 0.9999,
+    "parsed": 167951,
+    "passed": true,
+    "source_non_null": 167951
+  },
+  "unavailable_dimensions": [
+    "account_reuse_frequency",
+    "amount_by_rail",
+    "campaign_duration_seconds",
+    "decline_or_reversal_rate",
+    "device_reuse_frequency",
+    "weekday"
+  ]
+}

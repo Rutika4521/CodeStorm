@@ -1,0 +1,116 @@
+{
+  "aggregate": {
+    "f1": {
+      "mean": 0.9881856917533017,
+      "standard_deviation": 0.0048936361865816866,
+      "worst": 0.9806860766791583
+    },
+    "fpr": {
+      "mean": 0.0006537987115484119,
+      "standard_deviation": 0.00021422905220101011,
+      "worst": 0.0008026218982007892
+    },
+    "macro_vector_recall": {
+      "mean": 0.9878168439390208,
+      "standard_deviation": 0.008935521091131778,
+      "worst": 0.9738967353648205
+    },
+    "pr_auc": {
+      "mean": 0.9987871906160974,
+      "standard_deviation": 0.0007352343129869665,
+      "worst": 0.9977169919281815
+    },
+    "precision": {
+      "mean": 0.9886767937990886,
+      "standard_deviation": 0.003700409965501938,
+      "worst": 0.9860869565217392
+    },
+    "recall": {
+      "mean": 0.9877221855007035,
+      "standard_deviation": 0.008222982374387155,
+      "worst": 0.9753440366972477
+    },
+    "roc_auc": {
+      "mean": 0.999926147111767,
+      "standard_deviation": 4.250399701429995e-05,
+      "worst": 0.9998721860393234
+    },
+    "worst_vector_recall": {
+      "mean": 0.8549113989505667,
+      "standard_deviation": 0.11341680756324787,
+      "worst": 0.6571428571428571
+    }
+  },
+  "claim": "same-simulator campaign-disjoint performance across independent seeds",
+  "run_count": 5,
+  "runs": [
+    {
+      "dataset_sha256": "8be532f0f6b706af2de24e2bb4a62e757cc5d55008334e02ee46268e85cb41fe",
+      "f1": 0.9938107869142352,
+      "fpr": 0.0006011421701232341,
+      "macro_vector_recall": 0.9984001196172247,
+      "pr_auc": 0.9997266998478658,
+      "precision": 0.9894366197183099,
+      "recall": 0.9982238010657194,
+      "roc_auc": 0.9999846165183752,
+      "run_id": "20260830T064822Z-full_spectrum-42",
+      "seed": 42,
+      "worst_vector_recall": 0.9473684210526315
+    },
+    {
+      "dataset_sha256": "c96827456a5b9881d779f0198eb00f2f489e86d02845237f42db4c6c56084400",
+      "f1": 0.9908623643632211,
+      "fpr": 0.0003000600120024005,
+      "macro_vector_recall": 0.9866744285411103,
+      "pr_auc": 0.9990831901976314,
+      "precision": 0.9948394495412844,
+      "recall": 0.9869169510807736,
+      "roc_auc": 0.9999437885301747,
+      "run_id": "20260830T065045Z-full_spectrum-43",
+      "seed": 43,
+      "worst_vector_recall": 0.8888888888888888
+    },
+    {
+      "dataset_sha256": "3ad5f909f2804e0974e517b95953f6986b39114cfc93237d1b5bbd616d0516a7",
+      "f1": 0.9882420418698021,
+      "fpr": 0.0008026218982007892,
+      "macro_vector_recall": 0.9911199661586659,
+      "pr_auc": 0.9988329794725532,
+      "precision": 0.9862621637092158,
+      "recall": 0.9902298850574712,
+      "roc_auc": 0.9999280984549528,
+      "run_id": "20260830T065045Z-full_spectrum-44",
+      "seed": 44,
+      "worst_vector_recall": 0.8974358974358975
+    },
+    {
+      "dataset_sha256": "3cca61445502b79ee8cd1fbd9bfd218332d3f231b5cd1de2f0143aa7e72aa848",
+      "f1": 0.9873271889400922,
+      "fpr": 0.0007693079573201325,
+      "macro_vector_recall": 0.9889929700132825,
+      "pr_auc": 0.9985760916342548,
+      "precision": 0.9867587795048935,
+      "recall": 0.9878962536023055,
+      "roc_auc": 0.9999020460160094,
+      "run_id": "20260830T065323Z-full_spectrum-45",
+      "seed": 45,
+      "worst_vector_recall": 0.8837209302325582
+    },
+    {
+      "dataset_sha256": "50703a758cbb5027a7203616d865dd0de0981c459fa266edb90edb141a18c19a",
+      "f1": 0.9806860766791583,
+      "fpr": 0.0007958615200955034,
+      "macro_vector_recall": 0.9738967353648205,
+      "pr_auc": 0.9977169919281815,
+      "precision": 0.9860869565217392,
+      "recall": 0.9753440366972477,
+      "roc_auc": 0.9998721860393234,
+      "run_id": "20260830T065323Z-full_spectrum-46",
+      "seed": 46,
+      "worst_vector_recall": 0.6571428571428571
+    }
+  ],
+  "schema_version": 1,
+  "selection_policy": "descriptive aggregation only; no best-seed selection",
+  "source_manifest_sha256": "dcabcb2c3ed26c151d6e07b9821cdfcdefe10a301403f88fe618695ef77bb1e5"
+}

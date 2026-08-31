@@ -1,0 +1,16 @@
+{
+  "concurrency": 1,
+  "executor": "thread",
+  "mean_ms": 14.14769908,
+  "method": "shared startup-loaded detector threads",
+  "model_version": "20260829T182126Z-full_spectrum-42",
+  "p50_ms": 13.990706,
+  "p95_ms": 15.811182,
+  "p99_ms": 16.704901,
+  "requests": 50,
+  "target_p95_ms": 50.0,
+  "target_passed": true,
+  "throughput_tps": 70.22823169632345,
+  "wall_seconds": 0.7119643880000694,
+  "warmup_requests": 5
+}

@@ -1,0 +1,16 @@
+{
+  "concurrency": 4,
+  "executor": "process",
+  "mean_ms": 25.0103562666,
+  "method": "independent startup-loaded model worker processes (Uvicorn deployment model)",
+  "model_version": "20260830T171205Z-full_spectrum-42",
+  "p50_ms": 23.92112,
+  "p95_ms": 32.202717,
+  "p99_ms": 43.455156,
+  "requests": 10000,
+  "target_p95_ms": 50.0,
+  "target_passed": true,
+  "throughput_tps": 156.88778860230585,
+  "wall_seconds": 63.739823788000194,
+  "warmup_requests": 500
+}

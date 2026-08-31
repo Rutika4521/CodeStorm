@@ -1,0 +1,52 @@
+# Byte-compiled / optimized
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated data
+output_*.csv
+output_*.jsonl
+*.pkl
+last_dataset.txt
+fraud_detection/models/
+
+# Distribution
+*.egg-info/
+dist/
+build/
+
+# Runtime experiment history. The current official evidence and selected
+# closed-loop proof are explicitly included below.
+runs/*
+!runs/official.json
+!runs/benchmarks/
+!runs/evaluations/
+!runs/20260831T061938Z-full_spectrum-42/
+runs/20260831T061938Z-full_spectrum-42/dataset.csv
+!runs/20260831T061938Z-full_spectrum-42/dataset.csv.gz
+!runs/20260831T061938Z-full_spectrum-42/models/
+!runs/20260831T061938Z-full_spectrum-42/models/*.pkl
+!runs/jobs/
+runs/jobs/*
+!runs/jobs/20260831T062554Z-closed_loop-926660b6/
+runs/jobs/20260831T062554Z-closed_loop-926660b6/*
+!runs/jobs/20260831T062554Z-closed_loop-926660b6/artifacts/
+
+# Background-job workspaces and generated local artifacts never belong in Git.
+runs/**/work/
+runs/**/process.json
+runs/**/worker.log

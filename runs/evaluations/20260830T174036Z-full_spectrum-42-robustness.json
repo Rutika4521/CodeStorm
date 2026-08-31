@@ -1,0 +1,1043 @@
+{
+  "ablations": {
+    "method": "inference signal-removal sensitivity with calibration-only threshold locking",
+    "variants": {
+      "behavioral_only": {
+        "f1": 0.9940492291046795,
+        "fpr": 6.661337596589395e-05,
+        "pr_auc": 0.9999046305502748,
+        "precision": 0.9994560783247213,
+        "recall": 0.9887005649717514,
+        "roc_auc": 0.9999880644314249,
+        "threshold": 0.9904344486064405
+      },
+      "no_entity_reuse": {
+        "f1": 0.2183385204692363,
+        "fpr": 0.0001332267519317879,
+        "pr_auc": 0.6417141744740986,
+        "precision": 0.991304347826087,
+        "recall": 0.12267958030669895,
+        "roc_auc": 0.9467290215894723,
+        "threshold": 0.6935914159360292
+      },
+      "no_rail_or_mcc": {
+        "f1": 0.995272186951236,
+        "fpr": 6.661337596589395e-05,
+        "pr_auc": 0.9998628859024066,
+        "precision": 0.9994574064026045,
+        "recall": 0.9911218724778047,
+        "roc_auc": 0.9999825626002651,
+        "threshold": 0.850703323686081
+      },
+      "served_ensemble": {
+        "f1": 0.9978442468337375,
+        "fpr": 6.661337596589395e-05,
+        "pr_auc": 0.9999564609191699,
+        "precision": 0.9994601889338731,
+        "recall": 0.9962335216572504,
+        "roc_auc": 0.9999945519326624,
+        "threshold": 0.8502589969651323
+      },
+      "transaction_only": {
+        "f1": 0.9872972972972973,
+        "fpr": 0.0009992006394884093,
+        "pr_auc": 0.9980910158293519,
+        "precision": 0.9918544664675536,
+        "recall": 0.9827818132902879,
+        "roc_auc": 0.9996222822656591,
+        "threshold": 0.6343094706535339
+      }
+    },
+    "warning": "signal removal is not a retrained causal ablation"
+  },
+  "generator_version_holdout": {
+    "claim": "same campaigns under generator-v3 mechanic shift; post-lock stress test",
+    "macro_vector_recall": 0.009644760576216436,
+    "metrics": {
+      "f1": 0.014415376401494928,
+      "fpr": 6.661337596589395e-05,
+      "pr_auc": 0.8519802244823764,
+      "precision": 0.9310344827586207,
+      "recall": 0.007263922518159807,
+      "roc_auc": 0.9598163904532369
+    },
+    "per_vector": {
+      "ADVERSARIAL_MODEL_EVASION": {
+        "recall": 0.0,
+        "rows": 207
+      },
+      "AI_APP_SCAM": {
+        "recall": 0.016666666666666666,
+        "rows": 60
+      },
+      "AI_AUTONOMOUS_SHOPPER": {
+        "recall": 0.0,
+        "rows": 76
+      },
+      "AI_CARD_TESTING_BINS": {
+        "recall": 0.0,
+        "rows": 155
+      },
+      "AI_FAKE_MERCHANT_STOREFRONT": {
+        "recall": 0.0,
+        "rows": 107
+      },
+      "AI_FORGED_INVOICE": {
+        "recall": 0.0,
+        "rows": 62
+      },
+      "AI_FORGED_KYC_KYB": {
+        "recall": 0.0,
+        "rows": 60
+      },
+      "AI_FRIENDLY_FRAUD_CHARGEBACK": {
+        "recall": 0.18032786885245902,
+        "rows": 61
+      },
+      "AI_GENERATED_CHECK_FRAUD": {
+        "recall": 0.0,
+        "rows": 61
+      },
+      "AI_MULE_LAYERING": {
+        "recall": 0.009615384615384616,
+        "rows": 104
+      },
+      "AI_MULE_NETWORKS": {
+        "recall": 0.006172839506172839,
+        "rows": 162
+      },
+      "AI_PIG_BUTCHERING_ROMANCE": {
+        "recall": 0.0,
+        "rows": 88
+      },
+      "AI_QR_QUISHING": {
+        "recall": 0.0,
+        "rows": 62
+      },
+      "AI_SMART_CONTRACT_SCAM": {
+        "recall": 0.009615384615384616,
+        "rows": 104
+      },
+      "AI_SYNTHETIC_TAX_DOCUMENT": {
+        "recall": 0.0,
+        "rows": 60
+      },
+      "AI_TECH_SUPPORT_REFUND_SCAM": {
+        "recall": 0.0,
+        "rows": 63
+      },
+      "AI_VISHING_SCALE": {
+        "recall": 0.012048192771084338,
+        "rows": 83
+      },
+      "AUTONOMOUS_AGENT_SWARMS": {
+        "recall": 0.0,
+        "rows": 290
+      },
+      "BEC_INVOICE_REDIRECT": {
+        "recall": 0.016666666666666666,
+        "rows": 60
+      },
+      "CONFIRMATION_OF_PAYEE_DEFEAT": {
+        "recall": 0.0,
+        "rows": 63
+      },
+      "CRYPTO_WALLET_DRAINER": {
+        "recall": 0.0,
+        "rows": 61
+      },
+      "DEEPFAKE_AS_A_SERVICE": {
+        "recall": 0.0,
+        "rows": 62
+      },
+      "DEEPFAKE_CEO_VIDEO_CALL": {
+        "recall": 0.016666666666666666,
+        "rows": 60
+      },
+      "DEEPFAKE_LIVENESS_BYPASS": {
+        "recall": 0.0,
+        "rows": 60
+      },
+      "FABRICATED_VENDOR_ENTITY": {
+        "recall": 0.043010752688172046,
+        "rows": 93
+      },
+      "FAKE_BANK_SUPPORT_CHATBOT": {
+        "recall": 0.0,
+        "rows": 63
+      },
+      "FORGED_SHIPPING_PROOF": {
+        "recall": 0.0,
+        "rows": 62
+      },
+      "FRAUD_AS_A_SERVICE": {
+        "recall": 0.008333333333333333,
+        "rows": 120
+      },
+      "LLM_SPEAR_PHISHING": {
+        "recall": 0.0,
+        "rows": 59
+      },
+      "MODEL_EXTRACTION_PROBE": {
+        "recall": 0.0,
+        "rows": 253
+      },
+      "MULTI_CHANNEL_SOCIAL_ENGINEERING": {
+        "recall": 0.0,
+        "rows": 59
+      },
+      "NFC_GHOST_TAP_RELAY": {
+        "recall": 0.0,
+        "rows": 71
+      },
+      "PAYMENT_PROMPT_INJECTION": {
+        "recall": 0.0,
+        "rows": 62
+      },
+      "PAYROLL_DIVERSION_AI": {
+        "recall": 0.06666666666666667,
+        "rows": 60
+      },
+      "PIG_BUTCHERING_CRYPTO_PLATFORM": {
+        "recall": 0.0,
+        "rows": 76
+      },
+      "REAL_ESTATE_WIRE_FRAUD": {
+        "recall": 0.0,
+        "rows": 63
+      },
+      "SYNTHETIC_ID_CREATION_SCALE": {
+        "recall": 0.0,
+        "rows": 95
+      },
+      "TRADE_FINANCE_DOCUMENT_FRAUD": {
+        "recall": 0.0,
+        "rows": 61
+      },
+      "TRAINING_DATA_POISONING": {
+        "recall": 0.0,
+        "rows": 228
+      },
+      "VOICE_BIOMETRIC_CLONING": {
+        "recall": 0.0,
+        "rows": 61
+      }
+    },
+    "selection_use": "none",
+    "transformations": [
+      "fraud amounts remapped into legitimate 20th-80th percentiles",
+      "payment rails rotated",
+      "strong authentication substituted",
+      "legitimate MCC and beneficiaries sampled",
+      "device/IP reuse removed"
+    ],
+    "worst_vector_recall": 0.0
+  },
+  "leave_group_out": {
+    "final_test_modified": false,
+    "independent_context_calibration": {
+      "audit_rows_consumed": 0,
+      "base_rows": 25206,
+      "independent_fraud_rows": 560,
+      "independent_rows": 3060,
+      "scenario_count": 7
+    },
+    "independent_context_training": {
+      "audit_rows_consumed": 0,
+      "base_rows": 109004,
+      "independent_fraud_rows": 1680,
+      "independent_rows": 7680,
+      "scenario_count": 7,
+      "source": "hand-coded institution-context mechanics (no VectorSpec or fraud agents)"
+    },
+    "leave_one_family_out": {
+      "group_count": 10,
+      "groups": {
+        "b2b": {
+          "f1": 0.9590643274853801,
+          "fpr": 0.0006328270716759926,
+          "held_out_fraud_rows": 337,
+          "pr_auc": 0.9939645292462612,
+          "precision": 0.9452449567723343,
+          "recall": 0.973293768545994,
+          "roc_auc": 0.9999165850306896,
+          "threshold": 0.8322914831139518
+        },
+        "card_not_present": {
+          "f1": 0.8990825688073395,
+          "fpr": 0.0006994404476418865,
+          "held_out_fraud_rows": 399,
+          "pr_auc": 0.946978009320297,
+          "precision": 0.9423076923076923,
+          "recall": 0.8596491228070176,
+          "roc_auc": 0.9963661067804068,
+          "threshold": 0.8223068421202385
+        },
+        "card_present": {
+          "f1": 0.8605577689243028,
+          "fpr": 0.0003330668798294698,
+          "held_out_fraud_rows": 133,
+          "pr_auc": 0.7679636264748844,
+          "precision": 0.9152542372881356,
+          "recall": 0.8120300751879699,
+          "roc_auc": 0.9235125683914022,
+          "threshold": 0.854486547212901
+        },
+        "crypto": {
+          "f1": 0.8774193548387097,
+          "fpr": 0.0006661337596589396,
+          "held_out_fraud_rows": 241,
+          "pr_auc": 0.8582403992596593,
+          "precision": 0.9107142857142857,
+          "recall": 0.8464730290456431,
+          "roc_auc": 0.9772056490354051,
+          "threshold": 0.8244491052039633
+        },
+        "document": {
+          "f1": 0.6268656716417911,
+          "fpr": 0.0010325073274713562,
+          "held_out_fraud_rows": 245,
+          "pr_auc": 0.7223377336285737,
+          "precision": 0.802547770700637,
+          "recall": 0.5142857142857142,
+          "roc_auc": 0.9895938351359729,
+          "threshold": 0.8062913371055349
+        },
+        "identity": {
+          "f1": 0.5660377358490566,
+          "fpr": 0.00043298694377831066,
+          "held_out_fraud_rows": 215,
+          "pr_auc": 0.7774549065958505,
+          "precision": 0.8737864077669902,
+          "recall": 0.4186046511627907,
+          "roc_auc": 0.9881696193432851,
+          "threshold": 0.8246394310577427
+        },
+        "infrastructure": {
+          "f1": 0.9333333333333333,
+          "fpr": 0.0004662936317612577,
+          "held_out_fraud_rows": 634,
+          "pr_auc": 0.9654259038454613,
+          "precision": 0.9759036144578314,
+          "recall": 0.8943217665615142,
+          "roc_auc": 0.9984858853190844,
+          "threshold": 0.8237082255280462
+        },
+        "meta_attack": {
+          "f1": 0.9138790035587189,
+          "fpr": 0.00043298694377831066,
+          "held_out_fraud_rows": 750,
+          "pr_auc": 0.9525676570931081,
+          "precision": 0.9801526717557252,
+          "recall": 0.856,
+          "roc_auc": 0.9977979394262368,
+          "threshold": 0.8271899494839063
+        },
+        "rtp": {
+          "f1": 0.8957871396895787,
+          "fpr": 0.0007327471356248335,
+          "held_out_fraud_rows": 227,
+          "pr_auc": 0.9466863387903776,
+          "precision": 0.9017857142857143,
+          "recall": 0.8898678414096917,
+          "roc_auc": 0.9965188642037911,
+          "threshold": 0.84638670244274
+        },
+        "social_engineering": {
+          "f1": 0.8326271186440678,
+          "fpr": 0.0004996003197442046,
+          "held_out_fraud_rows": 536,
+          "pr_auc": 0.8734804890203154,
+          "precision": 0.9632352941176471,
+          "recall": 0.7332089552238806,
+          "roc_auc": 0.9818763770078465,
+          "threshold": 0.8603749160610764
+        }
+      },
+      "macro_recall": 0.7797734924230216,
+      "worst_recall": 0.4186046511627907
+    },
+    "leave_one_vector_out": {
+      "group_count": 40,
+      "groups": {
+        "ADVERSARIAL_MODEL_EVASION": {
+          "f1": 0.8803827751196173,
+          "fpr": 0.0008992805755395684,
+          "held_out_fraud_rows": 207,
+          "pr_auc": 0.9529170481393103,
+          "precision": 0.8720379146919431,
+          "recall": 0.8888888888888888,
+          "roc_auc": 0.9993864811532417,
+          "threshold": 0.8163867571183825
+        },
+        "AI_APP_SCAM": {
+          "f1": 0.8275862068965517,
+          "fpr": 0.0008326671995736744,
+          "held_out_fraud_rows": 60,
+          "pr_auc": 0.9929647723081925,
+          "precision": 0.7058823529411765,
+          "recall": 1.0,
+          "roc_auc": 0.9999883426592059,
+          "threshold": 0.7915833314694198
+        },
+        "AI_AUTONOMOUS_SHOPPER": {
+          "f1": 0.8407643312101911,
+          "fpr": 0.0004996003197442046,
+          "held_out_fraud_rows": 76,
+          "pr_auc": 0.8967394192501785,
+          "precision": 0.8148148148148148,
+          "recall": 0.868421052631579,
+          "roc_auc": 0.9936051159072742,
+          "threshold": 0.8519995127203496
+        },
+        "AI_CARD_TESTING_BINS": {
+          "f1": 0.9212121212121213,
+          "fpr": 0.0007660538236077804,
+          "held_out_fraud_rows": 155,
+          "pr_auc": 0.9814451500224183,
+          "precision": 0.8685714285714285,
+          "recall": 0.9806451612903225,
+          "roc_auc": 0.9996121382463921,
+          "threshold": 0.7919518887571966
+        },
+        "AI_FAKE_MERCHANT_STOREFRONT": {
+          "f1": 0.8632478632478633,
+          "fpr": 0.0008659738875566213,
+          "held_out_fraud_rows": 107,
+          "pr_auc": 0.9603583752129471,
+          "precision": 0.7952755905511811,
+          "recall": 0.9439252336448598,
+          "roc_auc": 0.9933967156492874,
+          "threshold": 0.8348126529512468
+        },
+        "AI_FORGED_INVOICE": {
+          "f1": 0.8888888888888888,
+          "fpr": 0.00043298694377831066,
+          "held_out_fraud_rows": 62,
+          "pr_auc": 0.9877051612318346,
+          "precision": 0.821917808219178,
+          "recall": 0.967741935483871,
+          "roc_auc": 0.9999586352423437,
+          "threshold": 0.8397335765115216
+        },
+        "AI_FORGED_KYC_KYB": {
+          "f1": 0.8759124087591241,
+          "fpr": 0.0005662136957100986,
+          "held_out_fraud_rows": 60,
+          "pr_auc": 0.9997244990892533,
+          "precision": 0.7792207792207793,
+          "recall": 1.0,
+          "roc_auc": 0.9999994448885337,
+          "threshold": 0.8460770930954941
+        },
+        "AI_FRIENDLY_FRAUD_CHARGEBACK": {
+          "f1": 0.784,
+          "fpr": 0.0004996003197442046,
+          "held_out_fraud_rows": 61,
+          "pr_auc": 0.8726042418830908,
+          "precision": 0.765625,
+          "recall": 0.8032786885245902,
+          "roc_auc": 0.9961997615022736,
+          "threshold": 0.834460689882022
+        },
+        "AI_GENERATED_CHECK_FRAUD": {
+          "f1": 0.11627906976744186,
+          "fpr": 0.0006661337596589396,
+          "held_out_fraud_rows": 61,
+          "pr_auc": 0.12437163985663334,
+          "precision": 0.2,
+          "recall": 0.08196721311475409,
+          "roc_auc": 0.9882116164991505,
+          "threshold": 0.8278689325562851
+        },
+        "AI_MULE_LAYERING": {
+          "f1": 0.9162995594713657,
+          "fpr": 0.0006328270716759926,
+          "held_out_fraud_rows": 104,
+          "pr_auc": 0.9998150802085641,
+          "precision": 0.8455284552845529,
+          "recall": 1.0,
+          "roc_auc": 0.9999993594867695,
+          "threshold": 0.7953226030859659
+        },
+        "AI_MULE_NETWORKS": {
+          "f1": 0.9446064139941691,
+          "fpr": 0.0006328270716759926,
+          "held_out_fraud_rows": 162,
+          "pr_auc": 0.999923790652896,
+          "precision": 0.8950276243093923,
+          "recall": 1.0,
+          "roc_auc": 0.9999995888063212,
+          "threshold": 0.8339693250392072
+        },
+        "AI_PIG_BUTCHERING_ROMANCE": {
+          "f1": 0.8181818181818182,
+          "fpr": 0.0005329070077271516,
+          "held_out_fraud_rows": 88,
+          "pr_auc": 0.9042337235156318,
+          "precision": 0.8181818181818182,
+          "recall": 0.8181818181818182,
+          "roc_auc": 0.9996748813070755,
+          "threshold": 0.8246363865025356
+        },
+        "AI_QR_QUISHING": {
+          "f1": 0.7936507936507936,
+          "fpr": 0.0004662936317612577,
+          "held_out_fraud_rows": 62,
+          "pr_auc": 0.8033673633329462,
+          "precision": 0.78125,
+          "recall": 0.8064516129032258,
+          "roc_auc": 0.9524042056677239,
+          "threshold": 0.8456460501907281
+        },
+        "AI_SMART_CONTRACT_SCAM": {
+          "f1": 0.8269230769230769,
+          "fpr": 0.0005995203836930455,
+          "held_out_fraud_rows": 104,
+          "pr_auc": 0.866620243076357,
+          "precision": 0.8269230769230769,
+          "recall": 0.8269230769230769,
+          "roc_auc": 0.9970145678329131,
+          "threshold": 0.8181672829117894
+        },
+        "AI_SYNTHETIC_TAX_DOCUMENT": {
+          "f1": 0.6906474820143885,
+          "fpr": 0.0010325073274713562,
+          "held_out_fraud_rows": 60,
+          "pr_auc": 0.6133658524145075,
+          "precision": 0.6075949367088608,
+          "recall": 0.8,
+          "roc_auc": 0.99758471000977,
+          "threshold": 0.8107069300674697
+        },
+        "AI_TECH_SUPPORT_REFUND_SCAM": {
+          "f1": 0.16279069767441862,
+          "fpr": 0.0005329070077271516,
+          "held_out_fraud_rows": 63,
+          "pr_auc": 0.14135603419066875,
+          "precision": 0.30434782608695654,
+          "recall": 0.1111111111111111,
+          "roc_auc": 0.9547652882984617,
+          "threshold": 0.8708314453010313
+        },
+        "AI_VISHING_SCALE": {
+          "f1": 0.8341708542713567,
+          "fpr": 0.0010991207034372502,
+          "held_out_fraud_rows": 83,
+          "pr_auc": 0.9985880387285231,
+          "precision": 0.7155172413793104,
+          "recall": 1.0,
+          "roc_auc": 0.9999959871460261,
+          "threshold": 0.7948938594597601
+        },
+        "AUTONOMOUS_AGENT_SWARMS": {
+          "f1": 0.8932384341637011,
+          "fpr": 0.0006994404476418865,
+          "held_out_fraud_rows": 290,
+          "pr_auc": 0.9432218451459872,
+          "precision": 0.9227941176470589,
+          "recall": 0.8655172413793103,
+          "roc_auc": 0.998958132344699,
+          "threshold": 0.8066606270958664
+        },
+        "BEC_INVOICE_REDIRECT": {
+          "f1": 0.9230769230769231,
+          "fpr": 0.0003330668798294698,
+          "held_out_fraud_rows": 60,
+          "pr_auc": 0.9955872809863724,
+          "precision": 0.8571428571428571,
+          "recall": 1.0,
+          "roc_auc": 0.9999900079936052,
+          "threshold": 0.8531457175191718
+        },
+        "CONFIRMATION_OF_PAYEE_DEFEAT": {
+          "f1": 0.5932203389830508,
+          "fpr": 0.0006661337596589396,
+          "held_out_fraud_rows": 63,
+          "pr_auc": 0.5638790040542436,
+          "precision": 0.6363636363636364,
+          "recall": 0.5555555555555556,
+          "roc_auc": 0.9880442207080896,
+          "threshold": 0.820442095951621
+        },
+        "CRYPTO_WALLET_DRAINER": {
+          "f1": 0.7819548872180451,
+          "fpr": 0.0006661337596589396,
+          "held_out_fraud_rows": 61,
+          "pr_auc": 0.8959701727932557,
+          "precision": 0.7222222222222222,
+          "recall": 0.8524590163934426,
+          "roc_auc": 0.99914549234929,
+          "threshold": 0.8477269373573806
+        },
+        "DEEPFAKE_AS_A_SERVICE": {
+          "f1": 0.7445255474452555,
+          "fpr": 0.0007993605115907274,
+          "held_out_fraud_rows": 62,
+          "pr_auc": 0.7570339178496653,
+          "precision": 0.68,
+          "recall": 0.8225806451612904,
+          "roc_auc": 0.9961670448587367,
+          "threshold": 0.8202833575347277
+        },
+        "DEEPFAKE_CEO_VIDEO_CALL": {
+          "f1": 0.8467153284671532,
+          "fpr": 0.0006328270716759926,
+          "held_out_fraud_rows": 60,
+          "pr_auc": 0.9892240540713437,
+          "precision": 0.7532467532467533,
+          "recall": 0.9666666666666667,
+          "roc_auc": 0.9999705790922817,
+          "threshold": 0.829186984470412
+        },
+        "DEEPFAKE_LIVENESS_BYPASS": {
+          "f1": 0.734375,
+          "fpr": 0.0006994404476418865,
+          "held_out_fraud_rows": 60,
+          "pr_auc": 0.6980516597713298,
+          "precision": 0.6911764705882353,
+          "recall": 0.7833333333333333,
+          "roc_auc": 0.9895855537791989,
+          "threshold": 0.8327537283962324
+        },
+        "FABRICATED_VENDOR_ENTITY": {
+          "f1": 0.9346733668341709,
+          "fpr": 0.00043298694377831066,
+          "held_out_fraud_rows": 93,
+          "pr_auc": 0.9978914271007433,
+          "precision": 0.8773584905660378,
+          "recall": 1.0,
+          "roc_auc": 0.9999928372714015,
+          "threshold": 0.855003482011625
+        },
+        "FAKE_BANK_SUPPORT_CHATBOT": {
+          "f1": 0.8251748251748252,
+          "fpr": 0.0006994404476418865,
+          "held_out_fraud_rows": 63,
+          "pr_auc": 0.8977665776966585,
+          "precision": 0.7375,
+          "recall": 0.9365079365079365,
+          "roc_auc": 0.9994205693646141,
+          "threshold": 0.8040734238289216
+        },
+        "FORGED_SHIPPING_PROOF": {
+          "f1": 0.8062015503875969,
+          "fpr": 0.0004996003197442046,
+          "held_out_fraud_rows": 62,
+          "pr_auc": 0.8645747960125548,
+          "precision": 0.7761194029850746,
+          "recall": 0.8387096774193549,
+          "roc_auc": 0.9901863455472181,
+          "threshold": 0.8118686632972084
+        },
+        "FRAUD_AS_A_SERVICE": {
+          "f1": 0.9230769230769231,
+          "fpr": 0.0006661337596589396,
+          "held_out_fraud_rows": 120,
+          "pr_auc": 0.9896401108423031,
+          "precision": 0.8571428571428571,
+          "recall": 1.0,
+          "roc_auc": 0.9999572564170885,
+          "threshold": 0.8319057158413687
+        },
+        "LLM_SPEAR_PHISHING": {
+          "f1": 0.8837209302325582,
+          "fpr": 0.00043298694377831066,
+          "held_out_fraud_rows": 59,
+          "pr_auc": 0.9734737225424666,
+          "precision": 0.8142857142857143,
+          "recall": 0.9661016949152542,
+          "roc_auc": 0.9997572563418192,
+          "threshold": 0.8384121058452488
+        },
+        "MODEL_EXTRACTION_PROBE": {
+          "f1": 0.9619771863117871,
+          "fpr": 0.0006661337596589396,
+          "held_out_fraud_rows": 253,
+          "pr_auc": 0.9930762565940839,
+          "precision": 0.9267399267399268,
+          "recall": 1.0,
+          "roc_auc": 0.9999406272083782,
+          "threshold": 0.8459368195846209
+        },
+        "MULTI_CHANNEL_SOCIAL_ENGINEERING": {
+          "f1": 0.7154471544715447,
+          "fpr": 0.0006661337596589396,
+          "held_out_fraud_rows": 59,
+          "pr_auc": 0.7069188232076159,
+          "precision": 0.6875,
+          "recall": 0.7457627118644068,
+          "roc_auc": 0.9801001007103921,
+          "threshold": 0.8178608788123408
+        },
+        "NFC_GHOST_TAP_RELAY": {
+          "f1": 0.8345323741007195,
+          "fpr": 0.0003330668798294698,
+          "held_out_fraud_rows": 71,
+          "pr_auc": 0.7549300153857188,
+          "precision": 0.8529411764705882,
+          "recall": 0.8169014084507042,
+          "roc_auc": 0.937435966719582,
+          "threshold": 0.8711882114036695
+        },
+        "PAYMENT_PROMPT_INJECTION": {
+          "f1": 0.8244274809160306,
+          "fpr": 0.0004996003197442046,
+          "held_out_fraud_rows": 62,
+          "pr_auc": 0.9504588188587253,
+          "precision": 0.782608695652174,
+          "recall": 0.8709677419354839,
+          "roc_auc": 0.9998560291551706,
+          "threshold": 0.840538539036686
+        },
+        "PAYROLL_DIVERSION_AI": {
+          "f1": 0.8888888888888888,
+          "fpr": 0.0004996003197442046,
+          "held_out_fraud_rows": 60,
+          "pr_auc": 1.0,
+          "precision": 0.8,
+          "recall": 1.0,
+          "roc_auc": 1.0,
+          "threshold": 0.8461898391221303
+        },
+        "PIG_BUTCHERING_CRYPTO_PLATFORM": {
+          "f1": 0.8284023668639053,
+          "fpr": 0.0007660538236077804,
+          "held_out_fraud_rows": 76,
+          "pr_auc": 0.8954941339511436,
+          "precision": 0.7526881720430108,
+          "recall": 0.9210526315789473,
+          "roc_auc": 0.9996261762519809,
+          "threshold": 0.8197025840434025
+        },
+        "REAL_ESTATE_WIRE_FRAUD": {
+          "f1": 0.8344370860927153,
+          "fpr": 0.0008326671995736744,
+          "held_out_fraud_rows": 63,
+          "pr_auc": 0.9983556042540644,
+          "precision": 0.7159090909090909,
+          "recall": 1.0,
+          "roc_auc": 0.9999962992568907,
+          "threshold": 0.8111041912356021
+        },
+        "SYNTHETIC_ID_CREATION_SCALE": {
+          "f1": 0.43795620437956206,
+          "fpr": 0.0003996802557953637,
+          "held_out_fraud_rows": 95,
+          "pr_auc": 0.45579550283551257,
+          "precision": 0.7142857142857143,
+          "recall": 0.3157894736842105,
+          "roc_auc": 0.9752178958587516,
+          "threshold": 0.844687926588278
+        },
+        "TRADE_FINANCE_DOCUMENT_FRAUD": {
+          "f1": 0.8524590163934426,
+          "fpr": 0.00029976019184652276,
+          "held_out_fraud_rows": 61,
+          "pr_auc": 0.8513687669534186,
+          "precision": 0.8524590163934426,
+          "recall": 0.8524590163934426,
+          "roc_auc": 0.9995566388419319,
+          "threshold": 0.8324943435395582
+        },
+        "TRAINING_DATA_POISONING": {
+          "f1": 0.8603603603603603,
+          "fpr": 0.0008326671995736744,
+          "held_out_fraud_rows": 228,
+          "pr_auc": 0.8943720766809775,
+          "precision": 0.8842592592592593,
+          "recall": 0.8377192982456141,
+          "roc_auc": 0.9980576941955208,
+          "threshold": 0.843103381591145
+        },
+        "VOICE_BIOMETRIC_CLONING": {
+          "f1": 0.8153846153846154,
+          "fpr": 0.0005329070077271516,
+          "held_out_fraud_rows": 61,
+          "pr_auc": 0.8956344436580067,
+          "precision": 0.7681159420289855,
+          "recall": 0.8688524590163934,
+          "roc_auc": 0.9998476628533238,
+          "threshold": 0.8490229456536438
+        }
+      },
+      "macro_recall": 0.8428618075299861,
+      "worst_recall": 0.08196721311475409
+    },
+    "method": "auxiliary structured HistGradientBoosting with independent context training; held simulator group absent from training and calibration",
+    "warning": "not the served ensemble; measures transfer of payment-authorization features"
+  },
+  "manual_generator_holdout": {
+    "aggregate": {
+      "f1": {
+        "mean": 0.9494331762642829,
+        "standard_deviation": 0.005610647240725661,
+        "worst": 0.9411764705882353
+      },
+      "fpr": {
+        "mean": 0.0024572258269122565,
+        "standard_deviation": 0.0005688215588753887,
+        "worst": 0.0032990102969109266
+      },
+      "pr_auc": {
+        "mean": 0.9872357927600488,
+        "standard_deviation": 0.0011503428909768632,
+        "worst": 0.9857744025787596
+      },
+      "precision": {
+        "mean": 0.9489198964131195,
+        "standard_deviation": 0.01119645196544107,
+        "worst": 0.9325153374233128
+      },
+      "recall": {
+        "mean": 0.95,
+        "standard_deviation": 0.0,
+        "worst": 0.95
+      },
+      "roc_auc": {
+        "mean": 0.9992339902443209,
+        "standard_deviation": 7.410708863861892e-05,
+        "worst": 0.9991402579226233
+      }
+    },
+    "claim": "hand-authored out-of-generator fraud mechanics; synthetic legitimate baseline",
+    "fraud_generation_dependencies": [
+      "Transaction dataclass",
+      "manual rules"
+    ],
+    "prohibited_dependencies_verified_by_test": [
+      "VectorSpec",
+      "execute_vector_campaign",
+      "ScenarioRunner",
+      "fraud agents"
+    ],
+    "runs": [
+      {
+        "f1": 0.9411764705882353,
+        "fpr": 0.0032990102969109266,
+        "fraud_rows": 480,
+        "per_scenario": {
+          "DISTRIBUTED_CARD_PROBING": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "merchant/issuer consortium feedback or later decline/chargeback labels",
+            "rows": 96
+          },
+          "LOW_SLOW_MULE_FAN_IN": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "beneficiary fan-in history across senders",
+            "rows": 96
+          },
+          "MCC_CAMOUFLAGED_MERCHANT": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "merchant age, fulfillment, dispute or acquiring-risk telemetry",
+            "rows": 96
+          },
+          "MFA_VENDOR_DRIFT": {
+            "authorization_observable": true,
+            "recall": 0.75,
+            "required_signal": "verified vendor-master change or invoice/message context",
+            "rows": 96
+          },
+          "PAYROLL_DIVERSION_DRIP": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "payroll roster and beneficiary-change history",
+            "rows": 96
+          }
+        },
+        "pr_auc": 0.9857744025787596,
+        "precision": 0.9325153374233128,
+        "recall": 0.95,
+        "roc_auc": 0.9991402579226233,
+        "rows": 10483,
+        "seed": 101
+      },
+      {
+        "f1": 0.9569779643231899,
+        "fpr": 0.0016955914621982844,
+        "fraud_rows": 480,
+        "per_scenario": {
+          "DISTRIBUTED_CARD_PROBING": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "merchant/issuer consortium feedback or later decline/chargeback labels",
+            "rows": 96
+          },
+          "LOW_SLOW_MULE_FAN_IN": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "beneficiary fan-in history across senders",
+            "rows": 96
+          },
+          "MCC_CAMOUFLAGED_MERCHANT": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "merchant age, fulfillment, dispute or acquiring-risk telemetry",
+            "rows": 96
+          },
+          "MFA_VENDOR_DRIFT": {
+            "authorization_observable": true,
+            "recall": 0.75,
+            "required_signal": "verified vendor-master change or invoice/message context",
+            "rows": 96
+          },
+          "PAYROLL_DIVERSION_DRIP": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "payroll roster and beneficiary-change history",
+            "rows": 96
+          }
+        },
+        "pr_auc": 0.9885861216173304,
+        "precision": 0.9640591966173362,
+        "recall": 0.95,
+        "roc_auc": 0.9993192698982646,
+        "rows": 10506,
+        "seed": 202
+      },
+      {
+        "f1": 0.95,
+        "fpr": 0.002394970561820178,
+        "fraud_rows": 480,
+        "per_scenario": {
+          "DISTRIBUTED_CARD_PROBING": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "merchant/issuer consortium feedback or later decline/chargeback labels",
+            "rows": 96
+          },
+          "LOW_SLOW_MULE_FAN_IN": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "beneficiary fan-in history across senders",
+            "rows": 96
+          },
+          "MCC_CAMOUFLAGED_MERCHANT": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "merchant age, fulfillment, dispute or acquiring-risk telemetry",
+            "rows": 96
+          },
+          "MFA_VENDOR_DRIFT": {
+            "authorization_observable": true,
+            "recall": 0.75,
+            "required_signal": "verified vendor-master change or invoice/message context",
+            "rows": 96
+          },
+          "PAYROLL_DIVERSION_DRIP": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "payroll roster and beneficiary-change history",
+            "rows": 96
+          }
+        },
+        "pr_auc": 0.9881128255190842,
+        "precision": 0.95,
+        "recall": 0.95,
+        "roc_auc": 0.9992914878754615,
+        "rows": 10501,
+        "seed": 303
+      },
+      {
+        "f1": 0.95,
+        "fpr": 0.0024208190437764775,
+        "fraud_rows": 480,
+        "per_scenario": {
+          "DISTRIBUTED_CARD_PROBING": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "merchant/issuer consortium feedback or later decline/chargeback labels",
+            "rows": 96
+          },
+          "LOW_SLOW_MULE_FAN_IN": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "beneficiary fan-in history across senders",
+            "rows": 96
+          },
+          "MCC_CAMOUFLAGED_MERCHANT": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "merchant age, fulfillment, dispute or acquiring-risk telemetry",
+            "rows": 96
+          },
+          "MFA_VENDOR_DRIFT": {
+            "authorization_observable": true,
+            "recall": 0.75,
+            "required_signal": "verified vendor-master change or invoice/message context",
+            "rows": 96
+          },
+          "PAYROLL_DIVERSION_DRIP": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "payroll roster and beneficiary-change history",
+            "rows": 96
+          }
+        },
+        "pr_auc": 0.987221292593437,
+        "precision": 0.95,
+        "recall": 0.95,
+        "roc_auc": 0.999235928989308,
+        "rows": 10394,
+        "seed": 404
+      },
+      {
+        "f1": 0.9490114464099896,
+        "fpr": 0.002475737769855417,
+        "fraud_rows": 480,
+        "per_scenario": {
+          "DISTRIBUTED_CARD_PROBING": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "merchant/issuer consortium feedback or later decline/chargeback labels",
+            "rows": 96
+          },
+          "LOW_SLOW_MULE_FAN_IN": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "beneficiary fan-in history across senders",
+            "rows": 96
+          },
+          "MCC_CAMOUFLAGED_MERCHANT": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "merchant age, fulfillment, dispute or acquiring-risk telemetry",
+            "rows": 96
+          },
+          "MFA_VENDOR_DRIFT": {
+            "authorization_observable": true,
+            "recall": 0.75,
+            "required_signal": "verified vendor-master change or invoice/message context",
+            "rows": 96
+          },
+          "PAYROLL_DIVERSION_DRIP": {
+            "authorization_observable": true,
+            "recall": 1.0,
+            "required_signal": "payroll roster and beneficiary-change history",
+            "rows": 96
+          }
+        },
+        "pr_auc": 0.9864843214916326,
+        "precision": 0.9480249480249481,
+        "recall": 0.95,
+        "roc_auc": 0.9991830065359477,
+        "rows": 10578,
+        "seed": 505
+      }
+    ],
+    "seeds": [
+      101,
+      202,
+      303,
+      404,
+      505
+    ]
+  },
+  "schema_version": 1,
+  "source_dataset_sha256": "168645e145319ecfcb6f92e82dd5a6cf11efab41d6765711acbf9602f92ce37b",
+  "source_official_run": "20260830T174036Z-full_spectrum-42",
+  "status": "complete"
+}

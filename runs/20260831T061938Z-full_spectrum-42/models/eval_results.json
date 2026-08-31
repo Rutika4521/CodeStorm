@@ -1,0 +1,807 @@
+{
+  "best_n_estimators": 490,
+  "calibration_metrics": {
+    "f1": 0.9835150900329698,
+    "false_negatives": 54,
+    "false_positives": 11,
+    "fpr": 0.0007048119433587493,
+    "pr_auc": 0.9961304344171802,
+    "precision": 0.9943589743589744,
+    "recall": 0.9729051680883091,
+    "roc_auc": 0.9991035453072746,
+    "threshold": 0.8050097227096558,
+    "true_negatives": 15596,
+    "true_positives": 1939
+  },
+  "confidence_intervals_95": {
+    "f1": {
+      "confidence": 0.95,
+      "lower": 0.9766907336064462,
+      "point": 0.9817744842779892,
+      "upper": 0.9864699147162513
+    },
+    "fpr": {
+      "confidence": 0.95,
+      "lower": 0.0006860812050146968,
+      "point": 0.0011730205278592375,
+      "upper": 0.001714038609445066
+    },
+    "pr_auc": {
+      "confidence": 0.95,
+      "lower": 0.9932984716877753,
+      "point": 0.9960185414176504,
+      "upper": 0.9979724968491592
+    },
+    "precision": {
+      "confidence": 0.95,
+      "lower": 0.9858319190853382,
+      "point": 0.9903030303030304,
+      "upper": 0.9943098678135589
+    },
+    "recall": {
+      "confidence": 0.95,
+      "lower": 0.9656926844404865,
+      "point": 0.9733915806195393,
+      "upper": 0.9811165088855672
+    },
+    "roc_auc": {
+      "confidence": 0.95,
+      "lower": 0.9979245387542006,
+      "point": 0.9989237024217422,
+      "upper": 0.9995964250990065
+    }
+  },
+  "cv_f1_mean": 0.9825,
+  "cv_f1_scores": [
+    0.9806,
+    0.9846,
+    0.9834,
+    0.9788,
+    0.9854
+  ],
+  "cv_f1_std": 0.0025,
+  "f1": 0.9817744842779892,
+  "false_negatives": 67,
+  "false_positives": 24,
+  "feature_importance": {},
+  "final_test_touched_during_selection": false,
+  "fpr": 0.0011730205278592375,
+  "overfit_gap": 0.0074,
+  "pr_auc": 0.9960185414176504,
+  "precision": 0.9903030303030304,
+  "recall": 0.9733915806195393,
+  "roc_auc": 0.9989237024217422,
+  "split_audit": {
+    "cross_validation": {
+      "folds": 5,
+      "max_fraud_campaign_overlap_count": 0,
+      "max_group_overlap_count": 0,
+      "zero_campaign_leakage_all_folds": true,
+      "zero_group_leakage_all_folds": true
+    },
+    "final_test": {
+      "calibration_fraud_rate": 0.11323863636363636,
+      "calibration_rows": 17600,
+      "final_test_untouched_during_selection": true,
+      "fraud_campaign_overlap_count": 0,
+      "group_overlap_count": 0,
+      "pairwise": {
+        "calibration_vs_test": {
+          "fraud_campaign_overlap_count": 0,
+          "group_overlap_count": 0,
+          "strategy": "GroupShuffleSplit(campaign for fraud, sender for legitimate)",
+          "test_fraud_rate": 0.10958307946731656,
+          "test_groups": 1323,
+          "test_rows": 22978,
+          "train_fraud_rate": 0.11323863636363636,
+          "train_groups": 1022,
+          "train_rows": 17600,
+          "zero_campaign_leakage": true,
+          "zero_group_leakage": true
+        },
+        "development_vs_test": {
+          "fraud_campaign_overlap_count": 0,
+          "group_overlap_count": 0,
+          "strategy": "GroupShuffleSplit(campaign for fraud, sender for legitimate)",
+          "test_fraud_rate": 0.10958307946731656,
+          "test_groups": 1323,
+          "test_rows": 22978,
+          "train_fraud_rate": 0.10536998251031028,
+          "train_groups": 5304,
+          "train_rows": 92626,
+          "zero_campaign_leakage": true,
+          "zero_group_leakage": true
+        },
+        "train_vs_calibration": {
+          "fraud_campaign_overlap_count": 0,
+          "group_overlap_count": 0,
+          "strategy": "GroupShuffleSplit(campaign for fraud, sender for legitimate)",
+          "test_fraud_rate": 0.11323863636363636,
+          "test_groups": 1022,
+          "test_rows": 17600,
+          "train_fraud_rate": 0.10352411164129768,
+          "train_groups": 4282,
+          "train_rows": 75026,
+          "zero_campaign_leakage": true,
+          "zero_group_leakage": true
+        },
+        "train_vs_test": {
+          "fraud_campaign_overlap_count": 0,
+          "group_overlap_count": 0,
+          "strategy": "GroupShuffleSplit(campaign for fraud, sender for legitimate)",
+          "test_fraud_rate": 0.10958307946731656,
+          "test_groups": 1323,
+          "test_rows": 22978,
+          "train_fraud_rate": 0.10352411164129768,
+          "train_groups": 4282,
+          "train_rows": 75026,
+          "zero_campaign_leakage": true,
+          "zero_group_leakage": true
+        }
+      },
+      "strategy": "65/15/20 fraud-vector-stratified, campaign/customer-disjoint train/calibration/final-test split",
+      "test_fraud_rate": 0.10958307946731656,
+      "test_rows": 22978,
+      "train_fraud_rate": 0.10352411164129768,
+      "train_rows": 75026,
+      "vector_coverage": {
+        "all_vectors_in_every_split": true,
+        "available": true,
+        "counts": {
+          "calibration": {
+            "ADVERSARIAL_MODEL_EVASION": {
+              "campaigns": 4,
+              "rows": 93
+            },
+            "AI_APP_SCAM": {
+              "campaigns": 6,
+              "rows": 32
+            },
+            "AI_AUTONOMOUS_SHOPPER": {
+              "campaigns": 5,
+              "rows": 37
+            },
+            "AI_CARD_TESTING_BINS": {
+              "campaigns": 4,
+              "rows": 67
+            },
+            "AI_FAKE_MERCHANT_STOREFRONT": {
+              "campaigns": 4,
+              "rows": 43
+            },
+            "AI_FORGED_INVOICE": {
+              "campaigns": 5,
+              "rows": 27
+            },
+            "AI_FORGED_KYC_KYB": {
+              "campaigns": 5,
+              "rows": 28
+            },
+            "AI_FRIENDLY_FRAUD_CHARGEBACK": {
+              "campaigns": 6,
+              "rows": 29
+            },
+            "AI_GENERATED_CHECK_FRAUD": {
+              "campaigns": 6,
+              "rows": 31
+            },
+            "AI_MULE_LAYERING": {
+              "campaigns": 4,
+              "rows": 43
+            },
+            "AI_MULE_NETWORKS": {
+              "campaigns": 4,
+              "rows": 70
+            },
+            "AI_PIG_BUTCHERING_ROMANCE": {
+              "campaigns": 4,
+              "rows": 43
+            },
+            "AI_QR_QUISHING": {
+              "campaigns": 6,
+              "rows": 29
+            },
+            "AI_SMART_CONTRACT_SCAM": {
+              "campaigns": 4,
+              "rows": 49
+            },
+            "AI_SYNTHETIC_TAX_DOCUMENT": {
+              "campaigns": 8,
+              "rows": 31
+            },
+            "AI_TECH_SUPPORT_REFUND_SCAM": {
+              "campaigns": 6,
+              "rows": 29
+            },
+            "AI_VISHING_SCALE": {
+              "campaigns": 5,
+              "rows": 37
+            },
+            "AUTONOMOUS_AGENT_SWARMS": {
+              "campaigns": 4,
+              "rows": 129
+            },
+            "BEC_INVOICE_REDIRECT": {
+              "campaigns": 6,
+              "rows": 28
+            },
+            "CONFIRMATION_OF_PAYEE_DEFEAT": {
+              "campaigns": 6,
+              "rows": 30
+            },
+            "CRYPTO_WALLET_DRAINER": {
+              "campaigns": 4,
+              "rows": 29
+            },
+            "DEEPFAKE_AS_A_SERVICE": {
+              "campaigns": 4,
+              "rows": 31
+            },
+            "DEEPFAKE_CEO_VIDEO_CALL": {
+              "campaigns": 9,
+              "rows": 32
+            },
+            "DEEPFAKE_LIVENESS_BYPASS": {
+              "campaigns": 6,
+              "rows": 30
+            },
+            "FABRICATED_VENDOR_ENTITY": {
+              "campaigns": 5,
+              "rows": 42
+            },
+            "FAKE_BANK_SUPPORT_CHATBOT": {
+              "campaigns": 7,
+              "rows": 32
+            },
+            "FORGED_SHIPPING_PROOF": {
+              "campaigns": 6,
+              "rows": 30
+            },
+            "FRAUD_AS_A_SERVICE": {
+              "campaigns": 4,
+              "rows": 50
+            },
+            "INDEPENDENT_TRAIN_FEDERATED_AUTHORIZATION_PROBES": {
+              "campaigns": 5,
+              "rows": 40
+            },
+            "INDEPENDENT_TRAIN_INVOICE_IDENTITY_CONFLICT": {
+              "campaigns": 5,
+              "rows": 40
+            },
+            "INDEPENDENT_TRAIN_NEW_MERCHANT_DISPUTE_CLUSTER": {
+              "campaigns": 5,
+              "rows": 40
+            },
+            "INDEPENDENT_TRAIN_NOVEL_BENEFICIARY_CONVERGENCE": {
+              "campaigns": 5,
+              "rows": 40
+            },
+            "INDEPENDENT_TRAIN_RECEIVER_CHARGEBACK_CLUSTER": {
+              "campaigns": 5,
+              "rows": 40
+            },
+            "INDEPENDENT_TRAIN_ROSTER_DESTINATION_EXCEPTION": {
+              "campaigns": 5,
+              "rows": 40
+            },
+            "INDEPENDENT_TRAIN_UNVERIFIED_SUPPLIER_CHANGE": {
+              "campaigns": 5,
+              "rows": 40
+            },
+            "LLM_SPEAR_PHISHING": {
+              "campaigns": 5,
+              "rows": 31
+            },
+            "MODEL_EXTRACTION_PROBE": {
+              "campaigns": 3,
+              "rows": 101
+            },
+            "MULTI_CHANNEL_SOCIAL_ENGINEERING": {
+              "campaigns": 6,
+              "rows": 32
+            },
+            "NFC_GHOST_TAP_RELAY": {
+              "campaigns": 4,
+              "rows": 34
+            },
+            "PAYMENT_PROMPT_INJECTION": {
+              "campaigns": 6,
+              "rows": 29
+            },
+            "PAYROLL_DIVERSION_AI": {
+              "campaigns": 5,
+              "rows": 28
+            },
+            "PIG_BUTCHERING_CRYPTO_PLATFORM": {
+              "campaigns": 4,
+              "rows": 30
+            },
+            "REAL_ESTATE_WIRE_FRAUD": {
+              "campaigns": 7,
+              "rows": 31
+            },
+            "SYNTHETIC_ID_CREATION_SCALE": {
+              "campaigns": 5,
+              "rows": 47
+            },
+            "TRADE_FINANCE_DOCUMENT_FRAUD": {
+              "campaigns": 5,
+              "rows": 28
+            },
+            "TRAINING_DATA_POISONING": {
+              "campaigns": 4,
+              "rows": 109
+            },
+            "VOICE_BIOMETRIC_CLONING": {
+              "campaigns": 10,
+              "rows": 32
+            }
+          },
+          "test": {
+            "ADVERSARIAL_MODEL_EVASION": {
+              "campaigns": 6,
+              "rows": 116
+            },
+            "AI_APP_SCAM": {
+              "campaigns": 8,
+              "rows": 40
+            },
+            "AI_AUTONOMOUS_SHOPPER": {
+              "campaigns": 4,
+              "rows": 40
+            },
+            "AI_CARD_TESTING_BINS": {
+              "campaigns": 5,
+              "rows": 88
+            },
+            "AI_FAKE_MERCHANT_STOREFRONT": {
+              "campaigns": 7,
+              "rows": 61
+            },
+            "AI_FORGED_INVOICE": {
+              "campaigns": 7,
+              "rows": 41
+            },
+            "AI_FORGED_KYC_KYB": {
+              "campaigns": 6,
+              "rows": 37
+            },
+            "AI_FRIENDLY_FRAUD_CHARGEBACK": {
+              "campaigns": 9,
+              "rows": 43
+            },
+            "AI_GENERATED_CHECK_FRAUD": {
+              "campaigns": 8,
+              "rows": 39
+            },
+            "AI_MULE_LAYERING": {
+              "campaigns": 5,
+              "rows": 60
+            },
+            "AI_MULE_NETWORKS": {
+              "campaigns": 5,
+              "rows": 80
+            },
+            "AI_PIG_BUTCHERING_ROMANCE": {
+              "campaigns": 5,
+              "rows": 48
+            },
+            "AI_QR_QUISHING": {
+              "campaigns": 6,
+              "rows": 35
+            },
+            "AI_SMART_CONTRACT_SCAM": {
+              "campaigns": 5,
+              "rows": 59
+            },
+            "AI_SYNTHETIC_TAX_DOCUMENT": {
+              "campaigns": 9,
+              "rows": 38
+            },
+            "AI_TECH_SUPPORT_REFUND_SCAM": {
+              "campaigns": 7,
+              "rows": 38
+            },
+            "AI_VISHING_SCALE": {
+              "campaigns": 5,
+              "rows": 39
+            },
+            "AUTONOMOUS_AGENT_SWARMS": {
+              "campaigns": 5,
+              "rows": 176
+            },
+            "BEC_INVOICE_REDIRECT": {
+              "campaigns": 8,
+              "rows": 40
+            },
+            "CONFIRMATION_OF_PAYEE_DEFEAT": {
+              "campaigns": 8,
+              "rows": 39
+            },
+            "CRYPTO_WALLET_DRAINER": {
+              "campaigns": 6,
+              "rows": 37
+            },
+            "DEEPFAKE_AS_A_SERVICE": {
+              "campaigns": 5,
+              "rows": 34
+            },
+            "DEEPFAKE_CEO_VIDEO_CALL": {
+              "campaigns": 11,
+              "rows": 39
+            },
+            "DEEPFAKE_LIVENESS_BYPASS": {
+              "campaigns": 9,
+              "rows": 39
+            },
+            "FABRICATED_VENDOR_ENTITY": {
+              "campaigns": 5,
+              "rows": 52
+            },
+            "FAKE_BANK_SUPPORT_CHATBOT": {
+              "campaigns": 8,
+              "rows": 37
+            },
+            "FORGED_SHIPPING_PROOF": {
+              "campaigns": 7,
+              "rows": 38
+            },
+            "FRAUD_AS_A_SERVICE": {
+              "campaigns": 5,
+              "rows": 78
+            },
+            "INDEPENDENT_TRAIN_FEDERATED_AUTHORIZATION_PROBES": {
+              "campaigns": 6,
+              "rows": 48
+            },
+            "INDEPENDENT_TRAIN_INVOICE_IDENTITY_CONFLICT": {
+              "campaigns": 6,
+              "rows": 48
+            },
+            "INDEPENDENT_TRAIN_NEW_MERCHANT_DISPUTE_CLUSTER": {
+              "campaigns": 6,
+              "rows": 48
+            },
+            "INDEPENDENT_TRAIN_NOVEL_BENEFICIARY_CONVERGENCE": {
+              "campaigns": 6,
+              "rows": 48
+            },
+            "INDEPENDENT_TRAIN_RECEIVER_CHARGEBACK_CLUSTER": {
+              "campaigns": 6,
+              "rows": 48
+            },
+            "INDEPENDENT_TRAIN_ROSTER_DESTINATION_EXCEPTION": {
+              "campaigns": 6,
+              "rows": 48
+            },
+            "INDEPENDENT_TRAIN_UNVERIFIED_SUPPLIER_CHANGE": {
+              "campaigns": 6,
+              "rows": 48
+            },
+            "LLM_SPEAR_PHISHING": {
+              "campaigns": 6,
+              "rows": 35
+            },
+            "MODEL_EXTRACTION_PROBE": {
+              "campaigns": 5,
+              "rows": 133
+            },
+            "MULTI_CHANNEL_SOCIAL_ENGINEERING": {
+              "campaigns": 7,
+              "rows": 40
+            },
+            "NFC_GHOST_TAP_RELAY": {
+              "campaigns": 6,
+              "rows": 47
+            },
+            "PAYMENT_PROMPT_INJECTION": {
+              "campaigns": 8,
+              "rows": 40
+            },
+            "PAYROLL_DIVERSION_AI": {
+              "campaigns": 9,
+              "rows": 41
+            },
+            "PIG_BUTCHERING_CRYPTO_PLATFORM": {
+              "campaigns": 5,
+              "rows": 42
+            },
+            "REAL_ESTATE_WIRE_FRAUD": {
+              "campaigns": 9,
+              "rows": 40
+            },
+            "SYNTHETIC_ID_CREATION_SCALE": {
+              "campaigns": 5,
+              "rows": 49
+            },
+            "TRADE_FINANCE_DOCUMENT_FRAUD": {
+              "campaigns": 8,
+              "rows": 38
+            },
+            "TRAINING_DATA_POISONING": {
+              "campaigns": 5,
+              "rows": 128
+            },
+            "VOICE_BIOMETRIC_CLONING": {
+              "campaigns": 11,
+              "rows": 38
+            }
+          },
+          "train": {
+            "ADVERSARIAL_MODEL_EVASION": {
+              "campaigns": 15,
+              "rows": 319
+            },
+            "AI_APP_SCAM": {
+              "campaigns": 24,
+              "rows": 122
+            },
+            "AI_AUTONOMOUS_SHOPPER": {
+              "campaigns": 16,
+              "rows": 129
+            },
+            "AI_CARD_TESTING_BINS": {
+              "campaigns": 16,
+              "rows": 276
+            },
+            "AI_FAKE_MERCHANT_STOREFRONT": {
+              "campaigns": 14,
+              "rows": 163
+            },
+            "AI_FORGED_INVOICE": {
+              "campaigns": 22,
+              "rows": 120
+            },
+            "AI_FORGED_KYC_KYB": {
+              "campaigns": 23,
+              "rows": 126
+            },
+            "AI_FRIENDLY_FRAUD_CHARGEBACK": {
+              "campaigns": 28,
+              "rows": 124
+            },
+            "AI_GENERATED_CHECK_FRAUD": {
+              "campaigns": 24,
+              "rows": 124
+            },
+            "AI_MULE_LAYERING": {
+              "campaigns": 16,
+              "rows": 192
+            },
+            "AI_MULE_NETWORKS": {
+              "campaigns": 16,
+              "rows": 270
+            },
+            "AI_PIG_BUTCHERING_ROMANCE": {
+              "campaigns": 16,
+              "rows": 156
+            },
+            "AI_QR_QUISHING": {
+              "campaigns": 22,
+              "rows": 118
+            },
+            "AI_SMART_CONTRACT_SCAM": {
+              "campaigns": 16,
+              "rows": 180
+            },
+            "AI_SYNTHETIC_TAX_DOCUMENT": {
+              "campaigns": 31,
+              "rows": 123
+            },
+            "AI_TECH_SUPPORT_REFUND_SCAM": {
+              "campaigns": 24,
+              "rows": 123
+            },
+            "AI_VISHING_SCALE": {
+              "campaigns": 15,
+              "rows": 129
+            },
+            "AUTONOMOUS_AGENT_SWARMS": {
+              "campaigns": 16,
+              "rows": 502
+            },
+            "BEC_INVOICE_REDIRECT": {
+              "campaigns": 24,
+              "rows": 121
+            },
+            "CONFIRMATION_OF_PAYEE_DEFEAT": {
+              "campaigns": 26,
+              "rows": 124
+            },
+            "CRYPTO_WALLET_DRAINER": {
+              "campaigns": 15,
+              "rows": 103
+            },
+            "DEEPFAKE_AS_A_SERVICE": {
+              "campaigns": 16,
+              "rows": 107
+            },
+            "DEEPFAKE_CEO_VIDEO_CALL": {
+              "campaigns": 36,
+              "rows": 125
+            },
+            "DEEPFAKE_LIVENESS_BYPASS": {
+              "campaigns": 26,
+              "rows": 127
+            },
+            "FABRICATED_VENDOR_ENTITY": {
+              "campaigns": 15,
+              "rows": 152
+            },
+            "FAKE_BANK_SUPPORT_CHATBOT": {
+              "campaigns": 24,
+              "rows": 122
+            },
+            "FORGED_SHIPPING_PROOF": {
+              "campaigns": 21,
+              "rows": 120
+            },
+            "FRAUD_AS_A_SERVICE": {
+              "campaigns": 16,
+              "rows": 229
+            },
+            "INDEPENDENT_TRAIN_FEDERATED_AUTHORIZATION_PROBES": {
+              "campaigns": 19,
+              "rows": 152
+            },
+            "INDEPENDENT_TRAIN_INVOICE_IDENTITY_CONFLICT": {
+              "campaigns": 19,
+              "rows": 152
+            },
+            "INDEPENDENT_TRAIN_NEW_MERCHANT_DISPUTE_CLUSTER": {
+              "campaigns": 19,
+              "rows": 152
+            },
+            "INDEPENDENT_TRAIN_NOVEL_BENEFICIARY_CONVERGENCE": {
+              "campaigns": 19,
+              "rows": 152
+            },
+            "INDEPENDENT_TRAIN_RECEIVER_CHARGEBACK_CLUSTER": {
+              "campaigns": 19,
+              "rows": 152
+            },
+            "INDEPENDENT_TRAIN_ROSTER_DESTINATION_EXCEPTION": {
+              "campaigns": 19,
+              "rows": 152
+            },
+            "INDEPENDENT_TRAIN_UNVERIFIED_SUPPLIER_CHANGE": {
+              "campaigns": 19,
+              "rows": 152
+            },
+            "LLM_SPEAR_PHISHING": {
+              "campaigns": 19,
+              "rows": 117
+            },
+            "MODEL_EXTRACTION_PROBE": {
+              "campaigns": 17,
+              "rows": 459
+            },
+            "MULTI_CHANNEL_SOCIAL_ENGINEERING": {
+              "campaigns": 20,
+              "rows": 115
+            },
+            "NFC_GHOST_TAP_RELAY": {
+              "campaigns": 15,
+              "rows": 121
+            },
+            "PAYMENT_PROMPT_INJECTION": {
+              "campaigns": 24,
+              "rows": 117
+            },
+            "PAYROLL_DIVERSION_AI": {
+              "campaigns": 21,
+              "rows": 122
+            },
+            "PIG_BUTCHERING_CRYPTO_PLATFORM": {
+              "campaigns": 16,
+              "rows": 122
+            },
+            "REAL_ESTATE_WIRE_FRAUD": {
+              "campaigns": 28,
+              "rows": 124
+            },
+            "SYNTHETIC_ID_CREATION_SCALE": {
+              "campaigns": 15,
+              "rows": 158
+            },
+            "TRADE_FINANCE_DOCUMENT_FRAUD": {
+              "campaigns": 22,
+              "rows": 126
+            },
+            "TRAINING_DATA_POISONING": {
+              "campaigns": 16,
+              "rows": 374
+            },
+            "VOICE_BIOMETRIC_CLONING": {
+              "campaigns": 35,
+              "rows": 122
+            }
+          }
+        },
+        "expected_vector_count": 47,
+        "expected_vectors": [
+          "ADVERSARIAL_MODEL_EVASION",
+          "AI_APP_SCAM",
+          "AI_AUTONOMOUS_SHOPPER",
+          "AI_CARD_TESTING_BINS",
+          "AI_FAKE_MERCHANT_STOREFRONT",
+          "AI_FORGED_INVOICE",
+          "AI_FORGED_KYC_KYB",
+          "AI_FRIENDLY_FRAUD_CHARGEBACK",
+          "AI_GENERATED_CHECK_FRAUD",
+          "AI_MULE_LAYERING",
+          "AI_MULE_NETWORKS",
+          "AI_PIG_BUTCHERING_ROMANCE",
+          "AI_QR_QUISHING",
+          "AI_SMART_CONTRACT_SCAM",
+          "AI_SYNTHETIC_TAX_DOCUMENT",
+          "AI_TECH_SUPPORT_REFUND_SCAM",
+          "AI_VISHING_SCALE",
+          "AUTONOMOUS_AGENT_SWARMS",
+          "BEC_INVOICE_REDIRECT",
+          "CONFIRMATION_OF_PAYEE_DEFEAT",
+          "CRYPTO_WALLET_DRAINER",
+          "DEEPFAKE_AS_A_SERVICE",
+          "DEEPFAKE_CEO_VIDEO_CALL",
+          "DEEPFAKE_LIVENESS_BYPASS",
+          "FABRICATED_VENDOR_ENTITY",
+          "FAKE_BANK_SUPPORT_CHATBOT",
+          "FORGED_SHIPPING_PROOF",
+          "FRAUD_AS_A_SERVICE",
+          "INDEPENDENT_TRAIN_FEDERATED_AUTHORIZATION_PROBES",
+          "INDEPENDENT_TRAIN_INVOICE_IDENTITY_CONFLICT",
+          "INDEPENDENT_TRAIN_NEW_MERCHANT_DISPUTE_CLUSTER",
+          "INDEPENDENT_TRAIN_NOVEL_BENEFICIARY_CONVERGENCE",
+          "INDEPENDENT_TRAIN_RECEIVER_CHARGEBACK_CLUSTER",
+          "INDEPENDENT_TRAIN_ROSTER_DESTINATION_EXCEPTION",
+          "INDEPENDENT_TRAIN_UNVERIFIED_SUPPLIER_CHANGE",
+          "LLM_SPEAR_PHISHING",
+          "MODEL_EXTRACTION_PROBE",
+          "MULTI_CHANNEL_SOCIAL_ENGINEERING",
+          "NFC_GHOST_TAP_RELAY",
+          "PAYMENT_PROMPT_INJECTION",
+          "PAYROLL_DIVERSION_AI",
+          "PIG_BUTCHERING_CRYPTO_PLATFORM",
+          "REAL_ESTATE_WIRE_FRAUD",
+          "SYNTHETIC_ID_CREATION_SCALE",
+          "TRADE_FINANCE_DOCUMENT_FRAUD",
+          "TRAINING_DATA_POISONING",
+          "VOICE_BIOMETRIC_CLONING"
+        ],
+        "minimum_campaigns_passed": true,
+        "minimum_campaigns_per_vector_observed": {
+          "calibration": 3,
+          "test": 4,
+          "train": 14
+        },
+        "minimum_campaigns_per_vector_required": {
+          "calibration": 1,
+          "test": 1,
+          "train": 1
+        },
+        "minimum_test_rows_passed": true,
+        "minimum_test_rows_per_vector_observed": 34,
+        "minimum_test_rows_per_vector_required": 0,
+        "missing": {
+          "calibration": [],
+          "test": [],
+          "train": []
+        }
+      },
+      "zero_campaign_leakage": true,
+      "zero_group_leakage": true
+    }
+  },
+  "threshold": 0.8050097227096558,
+  "threshold_source": "campaign-disjoint calibration set",
+  "timestamp_parse_audit": {
+    "nonempty_timestamps": 115604,
+    "parse_failures": 0,
+    "parser": "pandas mixed ISO-8601",
+    "passed": true
+  },
+  "train_f1": 0.9891318411178678,
+  "true_negatives": 20436,
+  "true_positives": 2451
+}

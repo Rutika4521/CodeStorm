@@ -1,0 +1,211 @@
+$ /home/swaraj-patil/Downloads/CodeStorm-main (5)/CodeStorm-main/.venv/bin/python3 -m fraud_sim.main --scenario full_spectrum --seed 42 --output-csv /home/swaraj-patil/Downloads/CodeStorm-main (5)/CodeStorm-main/runs/.staging-20260831T061938Z-full_spectrum-42-8539/dataset.csv
+Setting random seed to: 42
+Running scenario: full_spectrum...
+Generating Poisson volume with E[N]=150000 legitimate transactions...
+Synthetic statistical profile audit: PASS
+Targeting ~2250 fraudulent transactions based on mix...
+Executable vector coverage audit: PASS (40/40 vectors, 14 families)
+Sorting transactions chronologically...
+
+==================================================
+ DATASET STATISTICS
+==================================================
+Total transactions:   167,951
+Legitimate:           149,685 (89.1%)
+Fraudulent:           18,266 (10.9%)
+
+Total Value:          $190,682,245.01
+Fraud Value:          $131,195,235.95 (68.8% of total value)
+
+---------------------------------------------
+ Fraud By Type (Count):
+  AUTONOMOUS_AGENT_SWARMS   1,481	( 8.1%)	$677,415.00
+  MODEL_EXTRACTION_PROBE    1,222	( 6.7%)	$1,533.47
+  TRAINING_DATA_POISONING   1,081	( 5.9%)	$54,272.00
+  ADVERSARIAL_MODEL_EVASION   983	( 5.4%)	$465,824.00
+  AI_CARD_TESTING_BINS        789	( 4.3%)	$2,470.32
+  AI_MULE_NETWORKS            744	( 4.1%)	$1,422,910.00
+  FRAUD_AS_A_SERVICE          628	( 3.4%)	$137,578.00
+  AI_MULE_LAYERING            543	( 3.0%)	$807,240.00
+  AI_FAKE_MERCHANT_STOREFRONT   512	( 2.8%)	$37,386.00
+  AI_SMART_CONTRACT_SCAM      502	( 2.7%)	$3,247,023.18
+  SYNTHETIC_ID_CREATION_SCALE   475	( 2.6%)	$243,621.00
+  FABRICATED_VENDOR_ENTITY    445	( 2.4%)	$2,088,850.00
+  AI_PIG_BUTCHERING_ROMANCE   440	( 2.4%)	$529,630.00
+  AI_VISHING_SCALE            394	( 2.2%)	$308,883.00
+  AI_AUTONOMOUS_SHOPPER       376	( 2.1%)	$184,186.00
+  PIG_BUTCHERING_CRYPTO_PLATFORM   351	( 1.9%)	$1,261,490.00
+  NFC_GHOST_TAP_RELAY         345	( 1.9%)	$32,557.00
+  DEEPFAKE_AS_A_SERVICE       311	( 1.7%)	$246,764.00
+  TRADE_FINANCE_DOCUMENT_FRAUD   304	( 1.7%)	$32,849,700.00
+  AI_GENERATED_CHECK_FRAUD    304	( 1.7%)	$702,045.00
+  REAL_ESTATE_WIRE_FRAUD      304	( 1.7%)	$57,422,200.00
+  DEEPFAKE_LIVENESS_BYPASS    304	( 1.7%)	$196,447.00
+  AI_FRIENDLY_FRAUD_CHARGEBACK   303	( 1.7%)	$91,528.00
+  AI_QR_QUISHING              303	( 1.7%)	$21,589.00
+  CONFIRMATION_OF_PAYEE_DEFEAT   303	( 1.7%)	$280,165.00
+  DEEPFAKE_CEO_VIDEO_CALL     303	( 1.7%)	$4,338,100.00
+  CRYPTO_WALLET_DRAINER       303	( 1.7%)	$1,069,607.98
+  PAYROLL_DIVERSION_AI        302	( 1.7%)	$982,220.00
+  AI_FORGED_INVOICE           302	( 1.7%)	$3,097,590.00
+  BEC_INVOICE_REDIRECT        302	( 1.7%)	$8,008,600.00
+  AI_FORGED_KYC_KYB           302	( 1.7%)	$2,287,210.00
+  AI_APP_SCAM                 302	( 1.7%)	$432,941.00
+  AI_SYNTHETIC_TAX_DOCUMENT   301	( 1.6%)	$1,380,922.00
+  FORGED_SHIPPING_PROOF       301	( 1.6%)	$54,533.00
+  MULTI_CHANNEL_SOCIAL_ENGINEERING   301	( 1.6%)	$100,537.00
+  VOICE_BIOMETRIC_CLONING     300	( 1.6%)	$3,748,300.00
+  PAYMENT_PROMPT_INJECTION    300	( 1.6%)	$681,414.00
+  LLM_SPEAR_PHISHING          300	( 1.6%)	$1,061,390.00
+  AI_TECH_SUPPORT_REFUND_SCAM   300	( 1.6%)	$89,032.00
+  FAKE_BANK_SUPPORT_CHATBOT   300	( 1.6%)	$549,532.00
+
+---------------------------------------------
+ Transaction Rails:
+  CARD_CNP       49,920
+  CARD_CP        37,605
+  ACH            32,153
+  RTP            23,981
+  P2P             8,416
+  WIRE            6,948
+  CRYPTO          4,567
+  CHECK           4,361
+==================================================
+
+Exporting 167951 transactions to /home/swaraj-patil/Downloads/CodeStorm-main (5)/CodeStorm-main/runs/.staging-20260831T061938Z-full_spectrum-42-8539/dataset.csv...
+Export complete.
+Statistical validation report exported to /home/swaraj-patil/Downloads/CodeStorm-main (5)/CodeStorm-main/runs/.staging-20260831T061938Z-full_spectrum-42-8539/dataset.csv.validation.json
+$ /home/swaraj-patil/Downloads/CodeStorm-main (5)/CodeStorm-main/.venv/bin/python3 fraud_detection/ensemble_train.py --data /home/swaraj-patil/Downloads/CodeStorm-main (5)/CodeStorm-main/runs/.staging-20260831T061938Z-full_spectrum-42-8539/dataset.csv --required-vector-count 40 --minimum-test-rows-per-vector 50 --minimum-train-campaigns-per-vector 20 --minimum-calibration-campaigns-per-vector 10 --minimum-test-campaigns-per-vector 10
+
+Loading dataset: /home/swaraj-patil/Downloads/CodeStorm-main (5)/CodeStorm-main/runs/.staging-20260831T061938Z-full_spectrum-42-8539/dataset.csv
+  Rows: 167,951 | Fraud: 18,266 (10.9%)
+  Train: 107,924 | Calibration: 26,110 | Final test: 33,917
+  Fraud — train: 10,598 | calibration: 3,775 | test: 3,893
+  Leakage audit: groups=0 overlap | campaigns=0 overlap
+
+============================================================
+DETECTOR 1 — Transaction Detector (XGBoost)
+Covers: Card-Present, Card-Not-Present, Real-Time Rails
+============================================================
+Dataset: 115,604 transactions, 37 features
+Fraud: 12,278 (10.62%)
+Leakage audit: groups=0 overlap, campaigns=0 overlap
+Split rows: train=75,026, calibration=17,600, final_test=22,978
+Training XGBoost with early stopping...
+  Early stopping selected 490 trees (out of 500 max)
+Locked calibration threshold: 0.8050 (calibration F1=0.9835)
+Running 5-fold stratified group cross-validation on training only...
+  Fold 1: F1 = 0.9806
+  Fold 2: F1 = 0.9846
+  Fold 3: F1 = 0.9834
+  Fold 4: F1 = 0.9788
+  Fold 5: F1 = 0.9854
+
+=======================================================
+  MODEL EVALUATION RESULTS
+=======================================================
+
+  Optimal Threshold: 0.8050
+
+  Confusion Matrix:
+    True Negatives  (Legit allowed):  20,436
+    False Positives (Legit blocked):       24
+    False Negatives (Fraud missed):        67
+    True Positives  (Fraud caught):     2,451
+
+  Precision:  0.9903
+  Recall:     0.9734
+  F1-Score:   0.9818
+  FPR:        0.0012  (false positive rate)
+
+  ROC-AUC:    0.9989
+  PR-AUC:     0.9960  <- primary metric
+
+  Overfit Check:  train_f1=0.9891  test_f1=0.9818  gap=0.0074  [OK]
+  5-Fold CV F1:   0.9825 +/- 0.0025
+  Final-test 95% group-bootstrap confidence intervals:
+    f1         [0.9767, 0.9865]
+    precision  [0.9858, 0.9943]
+    recall     [0.9657, 0.9811]
+    pr_auc     [0.9933, 0.9980]
+    roc_auc    [0.9979, 0.9996]
+    fpr        [0.0007, 0.0017]
+=======================================================
+
+Model saved to: /home/swaraj-patil/Downloads/CodeStorm-main (5)/CodeStorm-main/runs/.staging-20260831T061938Z-full_spectrum-42-8539/models/fraud_model.pkl
+Results saved to: /home/swaraj-patil/Downloads/CodeStorm-main (5)/CodeStorm-main/runs/.staging-20260831T061938Z-full_spectrum-42-8539/models/eval_results.json
+Copied to /home/swaraj-patil/Downloads/CodeStorm-main (5)/CodeStorm-main/runs/.staging-20260831T061938Z-full_spectrum-42-8539/models/transaction_model.pkl
+
+============================================================
+DETECTOR 2 — Content Detector (TF-IDF + Logistic Regression)
+Covers: Social Engineering, BEC, Crypto scams, Prompt Injection
+============================================================
+  F1:        1.0000
+  Precision: 1.0000
+  Recall:    1.0000
+  PR-AUC:    1.0000
+  Content samples: train=15,271 | calibration=1,510 | test=2,000
+  Confusion matrix [[TN,FP],[FN,TP]]: [[1000, 0], [0, 1000]]
+  Threshold: 0.7232
+
+============================================================
+DETECTOR 3 — Document Detector (Derived Features + Logistic Regression)
+Covers: Identity Layer (Synthetic ID, Forged KYC), Document Forgery
+============================================================
+  F1:        0.5595
+  Precision: 0.8728
+  Recall:    0.4117
+  Document samples: train=3,900 | calibration=900 | test=1,200
+  Confusion matrix [[TN,FP],[FN,TP]]: [[564, 36], [353, 247]]
+  Threshold: 0.8834
+
+============================================================
+DETECTOR 4 — Behavioral Detector (History Gradient Boosting)
+Covers: All vectors through history and entity-graph signals
+============================================================
+  F1:        0.9961
+  Precision: 0.9995
+  Recall:    0.9928
+  PR-AUC:    0.9999
+  Evaluation cohort: 33,917
+  Confusion matrix [[TN,FP],[FN,TP]]: [[30022, 2], [28, 3865]]
+  Threshold: 0.9898
+
+============================================================
+LIVE-PAYMENT ENSEMBLE (Transaction + Behavioral; Deep Review Async)
+  Calibration: 29,170 rows | Final test: 33,917 rows
+============================================================
+  Locked calibration threshold: 0.8502 | weights={"behavioral": 0.85, "content": 0.0, "document": 0.0, "transaction": 0.15000000000000002}
+  F1:        0.9982  (on 33,917 held-out rows)
+  Precision: 0.9995
+  Recall:    0.9969
+  ROC-AUC:   1.0000
+  PR-AUC:    1.0000
+  FPR:       0.0001
+  Locked threshold: 0.8502
+  TP=3881 FP=2 FN=12 TN=30022
+  Final-test 95% group-bootstrap confidence intervals:
+    f1         [0.9969, 0.9993]
+    precision  [0.9987, 1.0000]
+    recall     [0.9944, 0.9990]
+    pr_auc     [0.9999, 1.0000]
+    roc_auc    [1.0000, 1.0000]
+    fpr        [0.0000, 0.0002]
+
+============================================================
+THREAT COVERAGE MAP — 10 Categories x 4 Detectors
+============================================================
+  Identity Layer (1)             -> DocumentDetector
+  Social Engineering (2)         -> ContentDetector
+  Document Forgery (3)           -> DocumentDetector
+  Card-Present (4)               -> TransactionDetector
+  Card-Not-Present (5)           -> TransactionDetector
+  Real-Time Rails (6)            -> TransactionDetector
+  B2B Payments (7)               -> ContentDetector + TransactionDetector
+  Crypto (8)                     -> ContentDetector
+  Meta-Attacks on AI (9)         -> ContentDetector + BehavioralDetector
+  Fraud Infrastructure (10)      -> BehavioralDetector
+
+All metrics saved to /home/swaraj-patil/Downloads/CodeStorm-main (5)/CodeStorm-main/runs/.staging-20260831T061938Z-full_spectrum-42-8539/models/ensemble_results.json
+
+Training complete! All 4 detectors trained and saved.

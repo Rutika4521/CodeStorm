@@ -1,0 +1,154 @@
+{
+  "accepted_iterations": [
+    3
+  ],
+  "closed_loop_source_sha256": "b8545b1f4bfb6baad6383aee543de0bb818a1816416e651658dd952a074a08b5",
+  "evaluation_semantics": "chronological one-event streaming replay",
+  "final_audit_metric_delta_intervals": {
+    "f1": {
+      "after": 0.9874293622419558,
+      "before": 0.9166767444672874,
+      "confidence": 0.95,
+      "delta": 0.07075261777466835,
+      "lower": 0.06652092303030112,
+      "method": "paired stratified campaign/customer-group bootstrap",
+      "upper": 0.0750536580866575
+    },
+    "fpr": {
+      "after": 2.7759271596713303e-05,
+      "before": 0.002498334443704197,
+      "confidence": 0.95,
+      "delta": -0.0024705751721074837,
+      "lower": -0.0029704980576960235,
+      "method": "paired stratified campaign/customer-group bootstrap",
+      "upper": -0.0019382960266811874
+    },
+    "macro_vector_recall": {
+      "after": 0.97617530632864,
+      "before": 0.8689724802272787,
+      "confidence": 0.95,
+      "delta": 0.10720282610136134,
+      "lower": 0.10317006782448661,
+      "method": "paired stratified campaign/customer-group bootstrap",
+      "upper": 0.11151608399152915
+    },
+    "pr_auc": {
+      "after": 0.9997494954221416,
+      "before": 0.9552909753372172,
+      "confidence": 0.95,
+      "delta": 0.04445852008492446,
+      "lower": 0.04236869158219589,
+      "method": "paired stratified campaign/customer-group bootstrap",
+      "upper": 0.04623365179734744
+    },
+    "precision": {
+      "after": 0.9997664642690332,
+      "before": 0.9768041237113402,
+      "confidence": 0.95,
+      "delta": 0.022962340557692973,
+      "lower": 0.01817028927466829,
+      "method": "paired stratified campaign/customer-group bootstrap",
+      "upper": 0.027334099247692516
+    },
+    "recall": {
+      "after": 0.9753930280246069,
+      "before": 0.8635224424698109,
+      "confidence": 0.95,
+      "delta": 0.11187058555479601,
+      "lower": 0.10606397995028813,
+      "method": "paired stratified campaign/customer-group bootstrap",
+      "upper": 0.11804019366727
+    },
+    "roc_auc": {
+      "after": 0.9999645561726981,
+      "before": 0.9875313751238574,
+      "confidence": 0.95,
+      "delta": 0.012433181048840725,
+      "lower": 0.011749254968198586,
+      "method": "paired stratified campaign/customer-group bootstrap",
+      "upper": 0.01309946707389106
+    }
+  },
+  "final_audit_outcome": {
+    "final_audit_used_for_selection": false,
+    "outcome": "SUCCESS",
+    "primary_endpoint_checks": {
+      "macro_vector_recall": {
+        "confidence_interval_noninferior": true,
+        "passed": true,
+        "point_improved": true
+      },
+      "pr_auc": {
+        "confidence_interval_noninferior": true,
+        "passed": true,
+        "point_improved": true
+      }
+    },
+    "primary_endpoints_passed": true,
+    "safety_checks": {
+      "fpr": {
+        "absolute_ceiling_passed": true,
+        "passed": true,
+        "point_no_regression": true
+      },
+      "precision": {
+        "absolute_floor_passed": true,
+        "passed": true,
+        "point_no_regression": true
+      }
+    },
+    "safety_constraints_passed": true
+  },
+  "final_audit_policy": {
+    "bootstrap_replicates": 500,
+    "bootstrap_unit": "campaign for fraud; sender/customer group for legitimate",
+    "confidence": 0.95,
+    "primary_endpoints": {
+      "macro_vector_recall": {
+        "direction": "higher",
+        "noninferiority_margin": 0.01
+      },
+      "pr_auc": {
+        "direction": "higher",
+        "noninferiority_margin": 0.002
+      }
+    },
+    "safety_constraints": {
+      "fpr": {
+        "maximum_absolute": 0.002,
+        "point_delta_maximum": 0.0
+      },
+      "precision": {
+        "minimum_absolute": 0.95,
+        "point_delta_minimum": 0.0
+      }
+    },
+    "schema_version": 1,
+    "selection_use": false
+  },
+  "final_audit_used_for_selection": false,
+  "iterations": 3,
+  "model_selection_locked_before_final_audit": true,
+  "no_post_audit_retuning": true,
+  "official_dataset_sha256": "168645e145319ecfcb6f92e82dd5a6cf11efab41d6765711acbf9602f92ce37b",
+  "promotion_eligible": true,
+  "promotion_policy": "only final-audit SUCCESS is eligible",
+  "results_sha256": "2d45ff0ab1f34254a10a9dc07369f6ab1ccdda930a17d8e34f78c2fc89baa1ce",
+  "retrained_components": [
+    "transaction",
+    "behavioral",
+    "ensemble_weights",
+    "service_threshold"
+  ],
+  "schema_version": 2,
+  "selected_service_bundle": {
+    "path": "selected_service_bundle.zip",
+    "sha256": "8abfdcbc6a9332c75ef64e513e7de5ea3843b7aa418a37f17b5157a44275df6c"
+  },
+  "served_system_hardening": true,
+  "source_dataset_kind": "official full-spectrum dataset",
+  "source_dataset_sha256": "168645e145319ecfcb6f92e82dd5a6cf11efab41d6765711acbf9602f92ce37b",
+  "source_manifest_sha256": "88f8ae69ffbe5c56847ce1dd85ff2ed13ec3e7e8b7a20c14d9b6f2018e573dd2",
+  "source_official_run": "20260831T061938Z-full_spectrum-42",
+  "status": "complete"
+}

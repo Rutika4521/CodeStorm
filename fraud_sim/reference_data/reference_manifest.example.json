@@ -1,0 +1,9 @@
+{
+  "name": "PaySim 1",
+  "classification": "public synthetic reference",
+  "adapter": "paysim",
+  "source_url": "https://github.com/EdgarLopezPhD/PaySim",
+  "citation": "Lopez-Rojas, Elmir and Axelsson, PaySim, EMSS 2016",
+  "license_or_terms": "Verify and record the dataset host terms before use",
+  "redistribution_allowed": false
+}
