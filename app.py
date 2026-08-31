@@ -97,8 +97,9 @@ MODEL_PATH = MODEL_DIR / "fraud_model.pkl"
 RESULTS_PATH = MODEL_DIR / "eval_results.json"
 
 def _resolve_closed_loop_results() -> Path:
-    """Prefer the newest completed loop tied to the exact official source run."""
+    """Prefer full-spectrum SUCCESS evidence tied to the official source run."""
     if OFFICIAL_RUN:
+        candidates = []
         for report_path in sorted(
             (PROJECT_ROOT / "runs" / "jobs").glob(
                 "*/artifacts/closed_loop_report.json"
@@ -115,7 +116,16 @@ def _resolve_closed_loop_results() -> Path:
                 and report.get("source_official_run") == OFFICIAL_RUN.name
                 and results_path.is_file()
             ):
-                return results_path
+                candidates.append((report, results_path))
+        if candidates:
+            _, results_path = max(candidates, key=lambda item: (
+                item[0].get("source_dataset_kind")
+                == "official full-spectrum dataset",
+                item[0].get("final_audit_outcome", {}).get("outcome")
+                == "SUCCESS",
+                str(item[1]),
+            ))
+            return results_path
     legacy = MODEL_DIR / "closed_loop_results.json"
     if legacy.is_file():
         return legacy

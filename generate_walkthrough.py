@@ -16,6 +16,7 @@ from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.shared import Inches, Pt, RGBColor
 
 from fraud_sim.vector_specs import VECTOR_SPECS
@@ -157,6 +158,34 @@ def numbered(text):
     return doc.add_paragraph(text, style="List Number")
 
 
+def hyperlink(paragraph, text, url, *, size=11, bold=False):
+    """Add a styled, clickable external hyperlink to a paragraph."""
+    relationship = paragraph.part.relate_to(
+        url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True
+    )
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), relationship)
+    run = OxmlElement("w:r")
+    properties = OxmlElement("w:rPr")
+    color = OxmlElement("w:color")
+    color.set(qn("w:val"), "0563C1")
+    properties.append(color)
+    underline = OxmlElement("w:u")
+    underline.set(qn("w:val"), "single")
+    properties.append(underline)
+    if bold:
+        properties.append(OxmlElement("w:b"))
+    size_element = OxmlElement("w:sz")
+    size_element.set(qn("w:val"), str(int(size * 2)))
+    properties.append(size_element)
+    run.append(properties)
+    content = OxmlElement("w:t")
+    content.text = text
+    run.append(content)
+    link.append(run)
+    paragraph._p.append(link)
+
+
 def callout(title, text, warning=False):
     item = doc.add_table(rows=1, cols=1)
     item.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -209,7 +238,23 @@ cover = doc.add_paragraph()
 cover.alignment = WD_ALIGN_PARAGRAPH.CENTER
 run = cover.add_run("Identify  •  Generate  •  Defend")
 run.font.size, run.font.color.rgb = Pt(15), RGBColor.from_string(ORANGE)
-doc.add_paragraph("\n")
+repository_label = doc.add_paragraph()
+repository_label.alignment = WD_ALIGN_PARAGRAPH.CENTER
+repository_label.paragraph_format.space_before = Pt(20)
+repository_label.paragraph_format.space_after = Pt(4)
+run = repository_label.add_run("PROJECT REPOSITORY")
+run.font.size, run.font.bold = Pt(16), True
+run.font.color.rgb = RGBColor.from_string(DARK)
+repository = doc.add_paragraph()
+repository.alignment = WD_ALIGN_PARAGRAPH.CENTER
+repository.paragraph_format.space_after = Pt(18)
+hyperlink(
+    repository,
+    "github.com/SwarajPatil2318/CODE_STORM_FINAL_SUBMISSION",
+    "https://github.com/SwarajPatil2318/CODE_STORM_FINAL_SUBMISSION.git",
+    size=14,
+    bold=True,
+)
 table(["Submission", "Evidence"], [
     ("Team", "Codestorm"),
     ("Challenge", "Mastercard Innovation Challenge @ GFF 2026"),
