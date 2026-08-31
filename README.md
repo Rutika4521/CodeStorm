@@ -199,7 +199,7 @@ does not match the promoted official run.
 
 ```bash
 # 1. Clone the submitted public GitHub repository, then enter it
-git clone https://github.com/SwarajPatil2318/Code_Storm_Mastercard_submission.git
+git clone https://github.com/SwarajPatil2318/CODE_STORM_FINAL_SUBMISSION.git
 cd CodeStorm-main
 
 # 2. Create virtual environment and install dependencies

@@ -540,7 +540,7 @@ table(["Artifact", "Location / identifier"], [
     ("Current-source closed loop", str(loop_path)),
 ], 7.5)
 doc.add_heading("Submission links", 2)
-bullet("Public GitHub repository: https://github.com/SwarajPatil2318/Code_Storm_Mastercard_submission")
+bullet("Public GitHub repository: https://github.com/SwarajPatil2318/CODE_STORM_FINAL_SUBMISSION")
 bullet("Deployed web prototype: [ADD DEPLOYED WEB URL]")
 bullet("Local prototype: streamlit run app.py")
 callout("Required before submission.", "Replace the deployed-web placeholder after hosting the Streamlit app.", True)
